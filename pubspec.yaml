@@ -1,7 +1,7 @@
 name: arrows_game
 description: Arrows puzzle game for Android and iOS.
 publish_to: 'none'
-version: 1.1.0+3
+version: 1.1.1+4
 
 environment:
   # Dart 3.10 is the floor for in_app_purchase 3.3, and the ceiling this Mac
@@ -30,7 +30,9 @@ dependencies:
   # Firebase temporarily removed — its iOS SDK doesn't build on Xcode 15.2 and the
   # app runs fully offline (leaderboard is local). Re-add when Xcode is upgraded;
   # see EXTRAS.md. Pin: firebase_core 3.3.0 / firebase_auth 5.1.4 / cloud_firestore 5.2.1.
-  google_mobile_ads: 4.0.0
+  # 9.2.0 ships GMA Android SDK 25.5.0; 22.x was sunset on 2026-06-30 and Play
+  # flags it. iOS needs GMA 13.x (deployment target 13.0, already set).
+  google_mobile_ads: 9.2.0
   # 3.3 is the first release on in_app_purchase_android 0.5, which ships
   # Google Play Billing Library 8.0.0. Play has rejected anything below 8
   # since 2026-08-31.
