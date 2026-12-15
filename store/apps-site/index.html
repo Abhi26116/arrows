@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Play Studios — all our apps</title>
+<meta name="description" content="Free puzzle games and kids' learning apps by Smart Play Studios, on Android and iPhone.">
+<link rel="canonical" href="https://smart-play-studios.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smart-play-studios.netlify.app/">
+<meta property="og:title" content="Smart Play Studios — all our apps">
+<meta property="og:description" content="Free puzzle games and kids' learning apps, on Android and iPhone.">
+<meta name="twitter:card" content="summary">
+<script>
+  // Phones see only their own store's button, and the whole card opens it.
+  // Anything else (or no JavaScript) sees both buttons.
+  (function () {
+    var ua = navigator.userAgent || "";
+    var isAndroid = /Android/i.test(ua);
+    // iPadOS reports itself as a Mac; a touch screen gives it away.
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    if (isAndroid) document.documentElement.className = "on-android";
+    else if (isIOS) document.documentElement.className = "on-ios";
+  })();
+</script>
+<style>
+  :root {
+    --bg: #f7f8f7;
+    --surface: #ffffff;
+    --ink: #16211f;
+    --ink-soft: #4d5f5c;
+    --rule: #e2e7e5;
+    --accent: #0a242c;
+    --accent-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c1416;
+      --surface: #121d20;
+      --ink: #e8efed;
+      --ink-soft: #9db0ad;
+      --rule: #223033;
+      --accent: #7fd4c1;
+      --accent-ink: #0a242c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1rem 3rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 30rem; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 1.75rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .3rem; letter-spacing: -.02em; }
+  header p { color: var(--ink-soft); margin: 0; }
+  h2 {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink-soft);
+    margin: 1.75rem .25rem .6rem;
+  }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .app {
+    position: relative;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    align-items: center;
+    column-gap: .9rem;
+    row-gap: .6rem;
+    padding: .75rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+  }
+  .app img { width: 60px; height: 60px; border-radius: 14px; grid-row: 1; }
+  .info { min-width: 0; }
+  .name { font-weight: 650; display: block; }
+  .kind { color: var(--ink-soft); font-size: .9rem; display: block; }
+  /* Desktop: both store buttons in a row under the name. */
+  .stores { grid-column: 2; display: flex; flex-wrap: wrap; gap: .4rem; }
+  /* Phone: one button on the right of the same row. */
+  .on-android .app, .on-ios .app { grid-template-columns: 60px 1fr auto; }
+  .on-android .stores, .on-ios .stores { grid-column: 3; grid-row: 1; }
+  .stores a, .soon {
+    display: block;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .soon { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); font-weight: 500; }
+  .stores a:focus-visible { outline: 3px solid var(--ink-soft); outline-offset: 2px; }
+
+  /* Desktop: say which store; no "coming soon" note is needed. */
+  .stores .soon { display: none; }
+  /* On a phone: show one "Get" button and let the whole card open it. */
+  .on-android .ios, .on-ios .play { display: none; }
+  .on-android .stores .soon.play, .on-ios .stores .soon.ios { display: block; }
+  .on-android a.play::after, .on-ios a.ios::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+  .on-android .stores a .store, .on-ios .stores a .store { display: none; }
+  .stores a .get { display: none; }
+  .on-android .stores a .get, .on-ios .stores a .get { display: inline; }
+
+  footer { text-align: center; color: var(--ink-soft); font-size: .85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Smart Play Studios</h1>
+    <p>Free puzzle games and kids' learning apps</p>
+  </header>
+
+  <h2>Puzzle games</h2>
+  <ul>
+    <li class="app">
+      <img src="/icons/bloom-blocks.jpg" alt="" width="60" height="60">
+      <span class="info"><span class="name">Bloom Blocks</span><span class="kind">Block puzzle</span></span>
+      <span class="stores">
+        <span class="soon play">Android soon</span>
+        <a class="ios" href="https://apps.apple.com/app/id6840267057"><span class="store">App Store</span><span class="get">Get</span></a>
+      </span>
+    </li>
+    <li class="app">
+      <img src="/icons/stitch-story.jpg" alt="" width="60" height="60">
+      <span class="info"><span class="name">Stitch Story</span><span class="kind">Thread sort puzzle</span></span>
+      <span class="stores">
+        <a class="play" href="https://play.google.com/store/apps/details?id=com.abhishek.stitchstory&amp;referrer=utm_source%3Dbio_link"><span class="store">Google Play</span><span class="get">Get</span></a>
+        <a class="ios" href="https://apps.apple.com/app/id6835775378"><span class="store">App Store</span><span class="get">Get</span></a>
+      </span>
+    </li>
+    <li class="app">
+      <img src="/icons/arrows.jpg" alt="" width="60" height="60">
+      <span class="info"><span class="name">Arrows</span><span class="kind">Line puzzle</span></span>
+      <span class="stores">
+        <a class="play" href="https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game&amp;referrer=utm_source%3Dbio_link"><span class="store">Google Play</span><span class="get">Get</span></a>
+        <a class="ios" href="https://apps.apple.com/app/id6806600440"><span class="store">App Store</span><span class="get">Get</span></a>
+      </span>
+    </li>
+    <li class="app">
+      <img src="/icons/sudoku-pulse.jpg" alt="" width="60" height="60">
+      <span class="info"><span class="name">Sudoku Pulse</span><span class="kind">Number puzzle</span></span>
+      <span class="stores">
+        <a class="play" href="https://play.google.com/store/apps/details?id=com.sudokupulse.sudoku_pulse&amp;referrer=utm_source%3Dbio_link"><span class="store">Google Play</span><span class="get">Get</span></a>
+        <a class="ios" href="https://apps.apple.com/app/id6791619406"><span class="store">App Store</span><span class="get">Get</span></a>
+      </span>
+    </li>
+  </ul>
+
+  <h2>For kids</h2>
+  <ul>
+    <li class="app">
+      <img src="/icons/tinygenius-hub.jpg" alt="" width="60" height="60">
+      <span class="info"><span class="name">TinyGenius Hub</span><span class="kind">Phonics &amp; math</span></span>
+      <span class="stores">
+        <a class="play" href="https://play.google.com/store/apps/details?id=com.tinygeniushub.app&amp;referrer=utm_source%3Dbio_link"><span class="store">Google Play</span><span class="get">Get</span></a>
+        <a class="ios" href="https://apps.apple.com/app/id6772540874"><span class="store">App Store</span><span class="get">Get</span></a>
+      </span>
+    </li>
+    <li class="app">
+      <img src="/icons/memory-match.jpg" alt="" width="60" height="60">
+      <span class="info"><span class="name">Memory Match</span><span class="kind">Kids brain game</span></span>
+      <span class="stores">
+        <a class="play" href="https://play.google.com/store/apps/details?id=com.tinygeniushub.memorymatch&amp;referrer=utm_source%3Dbio_link"><span class="store">Google Play</span><span class="get">Get</span></a>
+        <a class="ios" href="https://apps.apple.com/app/id6776347216"><span class="store">App Store</span><span class="get">Get</span></a>
+      </span>
+    </li>
+  </ul>
+
+  <footer>All apps are free to download.</footer>
+</main>
+</body>
+</html>
