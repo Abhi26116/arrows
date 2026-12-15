@@ -1,0 +1,4 @@
+# The download link moved to its own site, arrows-game-app.netlify.app.
+# Keep the old /get/ address working for anyone who already has it.
+/get    https://arrows-game-app.netlify.app/  301!
+/get/*  https://arrows-game-app.netlify.app/  301!
