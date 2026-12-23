@@ -1,5 +1,6 @@
-# Firebase SDK 11.x requires iOS 13.0+
-platform :ios, '13.0'
+# The lowest version Xcode 27 can build for. Every iPhone that runs iOS 13 can
+# also run 15.
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -40,9 +41,16 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
-    # CocoaPods 1.12.x + Xcode 15 workaround: DT_TOOLCHAIN_DIR is no longer
-    # valid in LIBRARY_SEARCH_PATHS — rewrite it to TOOLCHAIN_DIR.
     target.build_configurations.each do |config|
+      # Xcode 27 refuses pods that ask for less than iOS 15. Dropping their own
+      # setting lets them follow the platform above.
+      pod_minimum = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      if pod_minimum && Gem::Version.new(pod_minimum) < Gem::Version.new('15.0')
+        config.build_settings.delete('IPHONEOS_DEPLOYMENT_TARGET')
+      end
+
+      # CocoaPods 1.12.x + Xcode 15 workaround: DT_TOOLCHAIN_DIR is no longer
+      # valid in LIBRARY_SEARCH_PATHS — rewrite it to TOOLCHAIN_DIR.
       xcconfig_path = config.base_configuration_reference.real_path
       xcconfig = File.read(xcconfig_path)
       File.write(xcconfig_path, xcconfig.gsub('DT_TOOLCHAIN_DIR', 'TOOLCHAIN_DIR'))

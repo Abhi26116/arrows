@@ -1,2 +1,7 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+
+// Simulator builds only for this Mac's own processor. Flutter 3.38 checks both
+// processors in one `lipo` call, which Xcode 27 rejects. Newer Flutter checks
+// them one at a time, so this can go once the SDK here is upgraded.
+ARCHS[sdk=iphonesimulator*] = $(NATIVE_ARCH)
