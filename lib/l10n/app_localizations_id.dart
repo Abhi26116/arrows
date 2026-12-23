@@ -61,6 +61,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get nav3d => 'Balok 3D';
 
   @override
+  String blocksWorld(int id) {
+    return 'DUNIA $id';
+  }
+
+  @override
   String get blocksResetView => 'Atur ulang tampilan';
 
   @override

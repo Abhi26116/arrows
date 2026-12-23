@@ -8,7 +8,9 @@ import '../logic/block_puzzle.dart';
 import '../logic/game_controller.dart' show MoveResult;
 import '../models/block_arrow.dart';
 import '../theme/app_theme.dart';
+import '../theme/block_worlds.dart';
 import 'block_camera.dart';
+import 'block_effects.dart';
 import 'block_painter.dart';
 
 /// The 3D board: drag anywhere to turn it, tap a block to send it off.
@@ -24,6 +26,8 @@ class BlockBoard extends StatefulWidget {
     required this.onTapBlock,
     required this.onSettled,
     this.hintId,
+    this.world,
+    this.look,
   });
 
   final BlockSession session;
@@ -32,6 +36,12 @@ class BlockBoard extends StatefulWidget {
   /// Called when the last block in motion has finished moving.
   final VoidCallback onSettled;
   final int? hintId;
+
+  /// Lights the turntable under the shape. There is none without it.
+  final BlockWorld? world;
+
+  /// Told the angle the shape is seen from, yaw and pitch, as it changes.
+  final ValueNotifier<Offset>? look;
 
   @override
   State<BlockBoard> createState() => BlockBoardState();
@@ -83,6 +93,10 @@ class BlockBoardState extends State<BlockBoard>
   ({double yaw0, double pitch0, double yaw1, double pitch1, double t})? _turn;
 
   final List<_Slide> _slides = [];
+  final BlockSparks _sparks = BlockSparks();
+
+  /// Seconds since the shape started to come together, or null once it stands.
+  double? _building = 0;
   double _pulse = 0;
   bool _calm = false;
 
@@ -106,6 +120,8 @@ class BlockBoardState extends State<BlockBoard>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.session != widget.session) {
       _slides.clear();
+      _sparks.clear();
+      _building = 0;
       _yaw = _homeYaw - 1.1;
       _turnTo(_homeYaw, _homePitch);
     }
@@ -231,15 +247,51 @@ class BlockBoardState extends State<BlockBoard>
     _wake();
   }
 
+  /// How long the shape takes to come together, and how far a layer falls.
+  static const double _layerDelay = 0.075, _layerFall = 0.42, _fallFrom = 6;
+
+  /// How far above its place [block] is, [since] seconds after the shape
+  /// started to come together. The layers come down one after another from the
+  /// bottom, so a block never passes one that is under it.
+  @visibleForTesting
+  static double liftAt(BlockArrow block, double since) {
+    var low = block.tip.$2;
+    if (block.direction == Direction3.up) low -= block.length - 1;
+    final t = ((since - low * _layerDelay) / _layerFall).clamp(0.0, 1.0);
+    return _fallFrom * (1 - Curves.easeOutCubic.transform(t));
+  }
+
   void _wake() {
     if (_ticker.isActive) return;
     _last = Duration.zero;
     _ticker.start();
   }
 
+  /// Set once this phone has shown that it cannot draw the full look smoothly.
+  /// It holds for every board after that, so that it only stutters once.
+  static bool _slowPhone = false;
+  int _lateFrames = 0;
+
+  void _watchPace(double frame) {
+    if (_slowPhone) return;
+    // Longer than one frame at 60 a second, and clearly not just a hiccup:
+    // late frames have to outnumber the ones on time by a good dozen.
+    _lateFrames = math.max(0, _lateFrames + (frame > 0.024 ? 1 : -1));
+    if (_lateFrames > 14) setState(() => _slowPhone = true);
+  }
+
   void _tick(Duration now) {
-    final dt = math.min((now - _last).inMicroseconds / 1e6, 0.05);
+    final frame = (now - _last).inMicroseconds / 1e6;
+    if (_last != Duration.zero) _watchPace(frame);
+    final dt = math.min(frame, 0.05);
     _last = now;
+
+    if (_building != null) {
+      final since = _building! + dt;
+      final whole = widget.session.level.sizeY * _layerDelay + _layerFall;
+      _building = _calm || since > whole ? null : since;
+    }
+    if (!_sparks.isEmpty) _sparks.tick(dt);
 
     final turn = _turn;
     if (turn != null) {
@@ -273,9 +325,19 @@ class BlockBoardState extends State<BlockBoard>
     final hinting = widget.hintId != null && !_calm;
     _pulse = hinting ? _pulse + dt : 0;
 
-    if (_turn == null && _spin == Offset.zero && _slides.isEmpty && !hinting) {
+    if (_turn == null &&
+        _spin == Offset.zero &&
+        _slides.isEmpty &&
+        _sparks.isEmpty &&
+        _building == null &&
+        !hinting) {
       _ticker.stop();
     }
+    _show();
+  }
+
+  void _show() {
+    widget.look?.value = Offset(_yaw, _pitch);
     _frame.value++;
   }
 
@@ -297,7 +359,7 @@ class BlockBoardState extends State<BlockBoard>
   void _drag(DragUpdateDetails details) {
     _grab();
     _rotate(details.delta);
-    _frame.value++;
+    _show();
   }
 
   void _release(DragEndDetails details) {
@@ -318,8 +380,13 @@ class BlockBoardState extends State<BlockBoard>
     if (id == null || _slides.any((s) => s.block.id == id)) return;
     final block = widget.session.block(id)!;
     final move = widget.onTapBlock(id);
+    // Someone who is already playing does not need to watch it being built.
+    _building = null;
     switch (move.result) {
       case MoveResult.cleared:
+        if (!_calm) {
+          _sparks.puff(block, AppColors.blockColor(block.direction.axis));
+        }
         // Out past the edge of the box, and a little further to fade.
         _slides.add(_Slide.leaving(block, move.gap + block.length + 2.5));
         _wake();
@@ -327,6 +394,9 @@ class BlockBoardState extends State<BlockBoard>
         // Up to the block in the way. When the two already touch there is no
         // room to move, so it leans in just enough to show it tried.
         _slides.add(_Slide.bump(block, move.gap + 0.14, move.blockerId));
+        if (!_calm) {
+          _sparks.clash(block, move.gap.toDouble(), AppColors.danger);
+        }
         _wake();
       case MoveResult.invalid:
         break;
@@ -389,6 +459,15 @@ class BlockBoardState extends State<BlockBoard>
             tint: AppColors.accent,
             tintAmount: 0.6 + 0.4 * beat,
           )
+        else if (_building != null)
+          () {
+            final lift = liftAt(block, _building!);
+            return BlockPose(
+              block,
+              lift: lift,
+              opacity: (1.4 - 1.4 * lift / _fallFrom).clamp(0.0, 1.0),
+            );
+          }()
         else
           BlockPose(block),
       for (final s in _slides)
@@ -399,6 +478,35 @@ class BlockBoardState extends State<BlockBoard>
             opacity: s.t < 0.55 ? 1 : 1 - (s.t - 0.55) / 0.45,
           ),
     ];
+  }
+
+  void _paintBehind(Canvas canvas, BlockCamera camera) {
+    final world = widget.world;
+    if (world == null) return;
+    final session = widget.session;
+    paintTurntable(canvas, camera, session.level, session.blocks, world);
+  }
+
+  void _paintInFront(Canvas canvas, BlockCamera camera) {
+    for (final s in _slides) {
+      if (!s.leaving || _calm) continue;
+      paintTrail(
+        canvas,
+        camera,
+        s.block,
+        s.offset,
+        1 - s.t * s.t,
+        AppColors.blockColor(s.block.direction.axis),
+      );
+    }
+    final hinted = widget.hintId == null
+        ? null
+        : widget.session.block(widget.hintId!);
+    if (hinted != null) {
+      final beat = _calm ? 1.0 : 0.5 - 0.5 * math.cos(_pulse * 2 * math.pi);
+      paintHalo(canvas, camera, hinted, AppColors.accent, 0.45 + 0.55 * beat);
+    }
+    if (!_sparks.isEmpty) _sparks.paint(canvas, camera);
   }
 
   @override
@@ -428,6 +536,9 @@ class BlockBoardState extends State<BlockBoard>
                 painter: BlockPainter(
                   poses: _poses,
                   view: _camera,
+                  behind: _paintBehind,
+                  inFront: _paintInFront,
+                  plain: _slowPhone,
                   repaint: _frame,
                 ),
               ),

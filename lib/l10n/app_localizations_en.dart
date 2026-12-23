@@ -61,6 +61,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav3d => '3D Blocks';
 
   @override
+  String blocksWorld(int id) {
+    return 'WORLD $id';
+  }
+
+  @override
   String get blocksResetView => 'Reset view';
 
   @override

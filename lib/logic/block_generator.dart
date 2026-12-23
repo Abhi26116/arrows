@@ -125,10 +125,16 @@ class BlockGenerator {
   }
 }
 
-/// How tightly a level is wound: [rounds] is how many passes it takes when
-/// every free block is cleared at once, and [free] is how many are free at the
-/// start. More rounds and fewer free blocks make a harder board.
-({int rounds, int free, bool solvable}) measureBlocks(BlockLevel level) {
+/// How tightly a level is wound.
+///
+/// [rounds] is how many passes it takes when every free block is cleared at
+/// once, and [free] is how many are free at the start. [knot] is the one number
+/// for how hard the whole board is: for every block, how many passes it has to
+/// wait for its turn, added up. A board gets a higher one by having more
+/// blocks, by burying them deeper, or both.
+({int rounds, int free, int knot, bool solvable}) measureBlocks(
+  BlockLevel level,
+) {
   final left = {for (final b in level.blocks) b.id: b};
   final cells = <Cell3, int>{
     for (final b in level.blocks)
@@ -136,6 +142,7 @@ class BlockGenerator {
   };
   var rounds = 0;
   var free = 0;
+  var knot = 0;
   while (left.isNotEmpty) {
     final out = <BlockArrow>[];
     for (final b in left.values) {
@@ -145,13 +152,16 @@ class BlockGenerator {
       }
       if (!level.contains(c)) out.add(b);
     }
-    if (out.isEmpty) return (rounds: rounds, free: free, solvable: false);
+    if (out.isEmpty) {
+      return (rounds: rounds, free: free, knot: knot, solvable: false);
+    }
     if (rounds == 0) free = out.length;
     rounds++;
     for (final b in out) {
       left.remove(b.id);
       b.cells.forEach(cells.remove);
     }
+    knot += left.length;
   }
-  return (rounds: rounds, free: free, solvable: true);
+  return (rounds: rounds, free: free, knot: knot, solvable: true);
 }

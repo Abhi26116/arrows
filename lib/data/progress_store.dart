@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../logic/block_catalog.dart';
 import '../logic/level_generator.dart';
 
 class DailyRecord {
@@ -87,7 +86,7 @@ class AppStore extends ChangeNotifier {
       await _prefs!.remove('$_keyStars$i');
     }
     await _prefs!.remove(_keyMax);
-    for (var i = 1; i <= BlockCatalog.count; i++) {
+    for (var i = 1; i <= maxUnlocked3d; i++) {
       await _prefs!.remove('$_keyStars3d$i');
     }
     await _prefs!.remove(_keyMax3d);
@@ -127,7 +126,7 @@ class AppStore extends ChangeNotifier {
 
   int get totalStars3d {
     var sum = 0;
-    for (var i = 1; i <= BlockCatalog.count; i++) {
+    for (var i = 1; i <= maxUnlocked3d; i++) {
       sum += starsFor3d(i);
     }
     return sum;

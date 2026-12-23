@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'3D Blocks'**
   String get nav3d;
 
+  /// No description provided for @blocksWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'WORLD {id}'**
+  String blocksWorld(int id);
+
   /// No description provided for @blocksResetView.
   ///
   /// In en, this message translates to:

@@ -18,6 +18,7 @@
   "tooltipBack": "Voltar",
 
   "nav3d": "Blocos 3D",
+  "blocksWorld": "MUNDO {id}",
   "blocksResetView": "Redefinir visão",
   "blocksTipTap": "Toque em um bloco. Ele voa para onde a seta aponta.",
   "blocksTipTurn": "Arraste para girar a forma e ver o outro lado.",

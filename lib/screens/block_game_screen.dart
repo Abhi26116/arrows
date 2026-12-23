@@ -5,14 +5,17 @@ import '../audio/sfx.dart';
 import '../data/progress_store.dart';
 import '../logic/block_catalog.dart';
 import '../logic/block_puzzle.dart';
+import '../logic/endless_levels.dart';
 import '../logic/game_controller.dart';
 import '../models/block_arrow.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/block_worlds.dart';
 import '../widgets/app_chrome.dart';
-import '../widgets/arrow_glyph.dart';
+import '../widgets/block_backdrop.dart';
 import '../widgets/block_board.dart';
+import '../widgets/celebration.dart';
 import '../widgets/game_chrome.dart';
 
 /// Plays one level of the 3D mode. Hearts, hints, stars, ads and every panel
@@ -31,10 +34,17 @@ class BlockGameScreen extends StatefulWidget {
 
 class _BlockGameScreenState extends State<BlockGameScreen> {
   final _board = GlobalKey<BlockBoardState>();
+  final _look = ValueNotifier(Offset.zero);
+  late final _world = BlockWorld.of(EndlessLevels.worldOf(widget.levelId));
   late BlockSession _session;
   int? _hintId;
   int _hintsUsed = 0;
   bool _over = false;
+
+  /// Blocks sent off one after another without a miss or a long pause.
+  int _streak = 0;
+  final _sinceClear = Stopwatch();
+  static const _streakPause = Duration(milliseconds: 2500);
 
   BlockLevel get _level =>
       widget.customLevel ?? BlockCatalog.byId(widget.levelId);
@@ -51,6 +61,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
   @override
   void dispose() {
     AppStore.instance.removeListener(_onStoreChanged);
+    _look.dispose();
     super.dispose();
   }
 
@@ -64,6 +75,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
     _hintId = null;
     _hintsUsed = 0;
     _over = false;
+    _streak = 0;
     Analytics.instance.track('level_start', _eventProps);
   }
 
@@ -73,10 +85,16 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
     }
     final move = _session.tap(id);
     if (move.result == MoveResult.blocked) {
+      _streak = 0;
       SoundService.instance.play(Sfx.blocked);
       SoundService.instance.hapticHeavy();
     } else {
-      SoundService.instance.play(Sfx.clear);
+      if (_sinceClear.elapsed > _streakPause) _streak = 0;
+      _streak++;
+      _sinceClear
+        ..reset()
+        ..start();
+      SoundService.instance.playPop(_streak);
       SoundService.instance.hapticSelection();
     }
     setState(() {
@@ -107,8 +125,9 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
       'hints': _hintsUsed,
     });
     if (!mounted) return;
-    final hasNext =
-        widget.customLevel == null && widget.levelId < BlockCatalog.count;
+    final hasNext = widget.customLevel == null;
+    // Made while the stars are coming in, so that Next has nothing to wait for.
+    if (hasNext) BlockCatalog.prepare(widget.levelId + 1);
     await showGamePanel(
       context,
       WinPanel(
@@ -117,6 +136,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
         mistakes: _session.mistakes,
         hints: _hintsUsed,
         stars: stars,
+        starRow: WinStars(stars: stars),
         hasNext: hasNext,
         onReplay: () {
           Navigator.pop(context);
@@ -135,6 +155,13 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
             Navigator.pop(context);
           }
         },
+      ),
+      behind: Confetti(
+        colors: [
+          for (var axis = 0; axis < 3; axis++) AppColors.blockColor(axis),
+          AppColors.accent,
+          _world.bright,
+        ],
       ),
     );
     await AdsService.instance.maybeShowInterstitialAfterWin();
@@ -245,7 +272,9 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
         if (await confirmLeave(context)) navigator.pop();
       },
       child: Scaffold(
-        body: BoardBackground(
+        body: BlockBackdrop(
+          world: _world,
+          look: _look,
           child: SafeArea(
             child: Column(
               children: [
@@ -269,12 +298,23 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
                 ),
                 BoardProgress(cleared: _session.cleared, total: _session.total),
                 Expanded(
-                  child: BlockBoard(
-                    key: _board,
-                    session: _session,
-                    hintId: _hintId,
-                    onTapBlock: _onTapBlock,
-                    onSettled: _onSettled,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      BlockBoard(
+                        key: _board,
+                        session: _session,
+                        world: _world,
+                        look: _look,
+                        hintId: _hintId,
+                        onTapBlock: _onTapBlock,
+                        onSettled: _onSettled,
+                      ),
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: ComboBadge(count: _streak, color: _world.bright),
+                      ),
+                    ],
                   ),
                 ),
                 // Under the board rather than over it: the shape can fill its

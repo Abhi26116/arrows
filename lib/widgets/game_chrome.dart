@@ -14,7 +14,13 @@ import 'app_chrome.dart';
 
 /// Shows [child] in the card that drops in over a finished board. It can only
 /// be left through one of its own buttons.
-Future<void> showGamePanel(BuildContext context, Widget child) {
+///
+/// [behind] is drawn between the board and the card.
+Future<void> showGamePanel(
+  BuildContext context,
+  Widget child, {
+  Widget? behind,
+}) {
   return showGeneralDialog(
     context: context,
     barrierDismissible: false,
@@ -22,7 +28,7 @@ Future<void> showGamePanel(BuildContext context, Widget child) {
     barrierColor: Colors.black54,
     transitionDuration: const Duration(milliseconds: 320),
     pageBuilder: (context, anim, secondary) {
-      return ScaleTransition(
+      final card = ScaleTransition(
         scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
         child: Center(
           child: Material(
@@ -40,6 +46,8 @@ Future<void> showGamePanel(BuildContext context, Widget child) {
           ),
         ),
       );
+      if (behind == null) return card;
+      return Stack(fit: StackFit.expand, children: [behind, card]);
     },
   );
 }
@@ -55,6 +63,7 @@ class WinPanel extends StatelessWidget {
     required this.hasNext,
     required this.onReplay,
     required this.onNext,
+    this.starRow,
   });
 
   final String title;
@@ -67,6 +76,9 @@ class WinPanel extends StatelessWidget {
   final bool hasNext;
   final VoidCallback onReplay;
   final VoidCallback onNext;
+
+  /// Shown in place of the plain row of stars.
+  final Widget? starRow;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +110,8 @@ class WinPanel extends StatelessWidget {
           style: TextStyle(color: AppColors.muted, fontSize: 12),
         ),
         const SizedBox(height: 18),
-        Row(
+        starRow ??
+            Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(3, (i) {
             final on = i < stars;

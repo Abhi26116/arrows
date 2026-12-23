@@ -18,6 +18,7 @@
   "tooltipBack": "Kembali",
 
   "nav3d": "Balok 3D",
+  "blocksWorld": "DUNIA {id}",
   "blocksResetView": "Atur ulang tampilan",
   "blocksTipTap": "Ketuk balok. Balok terbang ke arah panahnya.",
   "blocksTipTurn": "Geser untuk memutar bentuk dan melihat sisi belakangnya.",

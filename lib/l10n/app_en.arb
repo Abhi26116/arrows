@@ -20,6 +20,8 @@
   "tooltipBack": "Back",
 
   "nav3d": "3D Blocks",
+  "blocksWorld": "WORLD {id}",
+  "@blocksWorld": { "placeholders": { "id": { "type": "int" } } },
   "blocksResetView": "Reset view",
   "blocksTipTap": "Tap a block. It flies the way its arrow points.",
   "blocksTipTurn": "Drag to turn the shape and look behind it.",

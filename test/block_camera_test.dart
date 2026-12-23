@@ -37,7 +37,7 @@ void main() {
   });
 
   test('no angle pushes any corner off the board', () {
-    for (var id = 1; id <= BlockCatalog.count; id++) {
+    for (var id = 1; id <= BlockCatalog.fixedCount; id++) {
       final cells = _cells(id);
       for (var yaw = 0.0; yaw < 2 * pi; yaw += 0.2) {
         for (var pitch = -1.5; pitch <= 1.5; pitch += 0.25) {
@@ -69,7 +69,7 @@ void main() {
   test('a tap finds the cube drawn on top at that point', () {
     final rng = Random(3);
     for (var i = 0; i < 300; i++) {
-      final id = 1 + rng.nextInt(BlockCatalog.count);
+      final id = 1 + rng.nextInt(BlockCatalog.fixedCount);
       final camera = _camera(
         id,
         rng.nextDouble() * 2 * pi,
@@ -95,7 +95,7 @@ void main() {
 
   group('drawing order', () {
     test('is right for every level from every side', () {
-      for (var id = 1; id <= BlockCatalog.count; id++) {
+      for (var id = 1; id <= BlockCatalog.fixedCount; id++) {
         final cubes = [
           for (final (x, y, z) in _cells(id))
             LatticeCube((x.toDouble(), y.toDouble(), z.toDouble())),

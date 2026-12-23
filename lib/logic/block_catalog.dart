@@ -1,7 +1,9 @@
+import 'dart:isolate';
 import 'dart:math';
 
 import '../models/block_arrow.dart';
 import 'block_generator.dart';
+import 'endless_levels.dart';
 
 /// What it takes to build one generated 3D level.
 class BlockRecipe {
@@ -37,25 +39,46 @@ class BlockRecipe {
   }
 }
 
-/// Every level of the 3D mode, by id.
+/// Every level of the 3D mode, by id. There is no last one.
+///
+/// The first [fixedCount] are laid out here and teach the game; the seeds were
+/// picked with `tool/find_block_seeds.dart`, which looks for a completely
+/// filled shape with the longest chains. Everything after them comes out of
+/// [EndlessLevels], which makes a level from nothing but its number.
 ///
 /// Stars are saved against these ids, so a level that has shipped must keep
-/// its place and its recipe; add new ones at the end. The seeds were picked
-/// with `tool/find_block_seeds.dart`, which looks for a completely filled
-/// shape with the longest chains.
+/// its place and its recipe.
 class BlockCatalog {
   BlockCatalog._();
 
   static final Map<int, BlockLevel> _cache = {};
 
-  static int get count => _handmade.length + recipes.length;
+  /// Boards kept around: the one being played, the next, and a few to go back
+  /// to. Someone who plays hundreds in a row should not be carrying them all.
+  static const int _kept = 8;
+
+  static int get fixedCount => _handmade.length + recipes.length;
 
   static BlockLevel byId(int id) {
-    assert(id >= 1 && id <= count, 'No 3D level $id');
-    return _cache.putIfAbsent(id, () {
-      if (id <= _handmade.length) return _handmade[id - 1];
-      return recipes[id - 1 - _handmade.length].build(id);
-    });
+    assert(id >= 1, 'No 3D level $id');
+    final level = _cache.remove(id) ?? _build(id);
+    _cache[id] = level;
+    if (_cache.length > _kept) _cache.remove(_cache.keys.first);
+    return level;
+  }
+
+  /// Makes level [id] ahead of time, away from the thread that draws. Asking
+  /// for it before it is done is fine: [byId] then just makes it itself.
+  static Future<void> prepare(int id) async {
+    if (_cache.containsKey(id)) return;
+    final level = await Isolate.run(() => _build(id));
+    _cache.putIfAbsent(id, () => level);
+  }
+
+  static BlockLevel _build(int id) {
+    if (id <= _handmade.length) return _handmade[id - 1];
+    if (id <= fixedCount) return recipes[id - 1 - _handmade.length].build(id);
+    return EndlessLevels.build(id);
   }
 
   /// First id built from [recipes].

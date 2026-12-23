@@ -161,7 +161,7 @@ void main() {
     test('there are ten, and they stay the ones that shipped', () {
       // Stars are saved against these ids. If this moves, players' progress
       // points at different boards — add levels at the end instead.
-      expect(BlockCatalog.count, 10);
+      expect(BlockCatalog.fixedCount, 10);
       expect(
         _fingerprint([for (var i = 1; i <= 10; i++) BlockCatalog.byId(i)]),
         '1819cba',
@@ -169,7 +169,7 @@ void main() {
     });
 
     test('blocks never overlap or stick out of the box', () {
-      for (var id = 1; id <= BlockCatalog.count; id++) {
+      for (var id = 1; id <= BlockCatalog.fixedCount; id++) {
         final level = BlockCatalog.byId(id);
         final cells = [for (final b in level.blocks) ...b.cells];
         expect(cells.toSet().length, cells.length, reason: 'level $id');
@@ -182,7 +182,7 @@ void main() {
     });
 
     test('every level can be cleared, in whatever order it is played', () {
-      for (var id = 1; id <= BlockCatalog.count; id++) {
+      for (var id = 1; id <= BlockCatalog.fixedCount; id++) {
         for (var run = 0; run < 25; run++) {
           final rng = Random(run);
           final s = BlockSession(BlockCatalog.byId(id));
@@ -199,7 +199,7 @@ void main() {
     test('each level has more blocks than the last, and none gets looser', () {
       var blocks = 0;
       var rounds = 0;
-      for (var id = 1; id <= BlockCatalog.count; id++) {
+      for (var id = 1; id <= BlockCatalog.fixedCount; id++) {
         final level = BlockCatalog.byId(id);
         final m = measureBlocks(level);
         expect(level.blocks.length, greaterThan(blocks), reason: 'level $id');
@@ -213,7 +213,7 @@ void main() {
       // Solvable on paper is not enough: a free block at the bottom of a
       // shaft still has to be reachable by a finger from some angle.
       const phone = Size(360, 380);
-      for (var id = 1; id <= BlockCatalog.count; id++) {
+      for (var id = 1; id <= BlockCatalog.fixedCount; id++) {
         final s = BlockSession(BlockCatalog.byId(id));
         while (!s.isWon) {
           final free = s.clearableIds();

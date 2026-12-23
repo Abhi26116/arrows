@@ -18,6 +18,7 @@
   "tooltipBack": "Atrás",
 
   "nav3d": "Bloques 3D",
+  "blocksWorld": "MUNDO {id}",
   "blocksResetView": "Restablecer vista",
   "blocksTipTap": "Toca un bloque. Sale volando hacia donde apunta su flecha.",
   "blocksTipTurn": "Arrastra para girar la figura y mirar por detrás.",

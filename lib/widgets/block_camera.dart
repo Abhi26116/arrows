@@ -50,7 +50,7 @@ class BlockCamera {
     final focal = [
       (size.width / 2 - 10) / widest,
       (size.height / 2 - 6) / tallest,
-      _maxCell * distance,
+      math.max(_maxCell, size.shortestSide * 0.14) * distance,
     ].reduce(math.min);
     return BlockCamera(
       yaw: yaw,
@@ -62,8 +62,9 @@ class BlockCamera {
     );
   }
 
-  /// Largest a cell is drawn, in logical pixels. Without a cap the three-block
-  /// first level would fill the screen.
+  /// Largest a cell is drawn on a phone, in logical pixels; a tablet gets a
+  /// share of its width. Without a cap the three-block first level would fill
+  /// the screen.
   static const double _maxCell = 84;
 
   /// Short of straight up or down, where a sideways drag would only spin the
