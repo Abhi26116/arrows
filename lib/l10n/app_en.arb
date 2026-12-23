@@ -19,6 +19,12 @@
   "tooltipSettings": "Settings",
   "tooltipBack": "Back",
 
+  "nav3d": "3D Blocks",
+  "blocksResetView": "Reset view",
+  "blocksTipTap": "Tap a block. It flies the way its arrow points.",
+  "blocksTipTurn": "Drag to turn the shape and look behind it.",
+  "blocksTipMarks": "Dot: it comes out on this side. Cross: this is its back.",
+
   "levelsTitle": "Levels",
   "levelsStarsOf": "{earned} of {total}",
   "@levelsStarsOf": {

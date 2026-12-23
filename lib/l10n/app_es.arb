@@ -17,6 +17,12 @@
   "tooltipSettings": "Ajustes",
   "tooltipBack": "Atrás",
 
+  "nav3d": "Bloques 3D",
+  "blocksResetView": "Restablecer vista",
+  "blocksTipTap": "Toca un bloque. Sale volando hacia donde apunta su flecha.",
+  "blocksTipTurn": "Arrastra para girar la figura y mirar por detrás.",
+  "blocksTipMarks": "Punto: sale por este lado. Cruz: esta es su parte de atrás.",
+
   "levelsTitle": "Niveles",
   "levelsStarsOf": "{earned} de {total}",
 

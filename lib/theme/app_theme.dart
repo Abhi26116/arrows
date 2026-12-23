@@ -18,6 +18,8 @@ class AppColors {
   static Color get gridLine => ThemeController.instance.palette.gridLine;
   static List<Color> get arrowPalette =>
       ThemeController.instance.palette.arrowPalette;
+  static Color blockColor(int axis) =>
+      ThemeController.instance.palette.blockColor(axis);
   static Color get arrowLine => ThemeController.instance.palette.arrowLine;
   static Color get arrowAccent =>
       ThemeController.instance.palette.arrowAccent;

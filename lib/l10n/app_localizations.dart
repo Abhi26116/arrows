@@ -194,6 +194,36 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get tooltipBack;
 
+  /// No description provided for @nav3d.
+  ///
+  /// In en, this message translates to:
+  /// **'3D Blocks'**
+  String get nav3d;
+
+  /// No description provided for @blocksResetView.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset view'**
+  String get blocksResetView;
+
+  /// No description provided for @blocksTipTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a block. It flies the way its arrow points.'**
+  String get blocksTipTap;
+
+  /// No description provided for @blocksTipTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to turn the shape and look behind it.'**
+  String get blocksTipTurn;
+
+  /// No description provided for @blocksTipMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot: it comes out on this side. Cross: this is its back.'**
+  String get blocksTipMarks;
+
   /// No description provided for @levelsTitle.
   ///
   /// In en, this message translates to:

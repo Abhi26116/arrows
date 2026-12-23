@@ -58,6 +58,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipBack => 'Back';
 
   @override
+  String get nav3d => '3D Blocks';
+
+  @override
+  String get blocksResetView => 'Reset view';
+
+  @override
+  String get blocksTipTap => 'Tap a block. It flies the way its arrow points.';
+
+  @override
+  String get blocksTipTurn => 'Drag to turn the shape and look behind it.';
+
+  @override
+  String get blocksTipMarks =>
+      'Dot: it comes out on this side. Cross: this is its back.';
+
+  @override
   String get levelsTitle => 'Levels';
 
   @override

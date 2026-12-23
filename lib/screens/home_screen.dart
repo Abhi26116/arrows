@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
+import 'block_levels_screen.dart';
 import 'daily_history_screen.dart';
 import 'game_screen.dart';
 import '../services/update_service.dart';
@@ -215,19 +216,51 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 26),
                           MiniBoardArt(height: heroHeight),
                           const Spacer(flex: 1),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                SoundService.instance.play(Sfx.tap);
-                                _open(GameScreen(levelId: continueLevel));
-                              },
-                              child: Text(
-                                continueLevel <= 1 && store.clearedCount == 0
-                                    ? l.actionStart
-                                    : l.actionContinue(continueLevel),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    SoundService.instance.play(Sfx.tap);
+                                    _open(GameScreen(levelId: continueLevel));
+                                  },
+                                  // Beside the 3D button it has two thirds of
+                                  // the width, which the longer languages do
+                                  // not always fit in on a small phone.
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      continueLevel <= 1 &&
+                                              store.clearedCount == 0
+                                          ? l.actionStart
+                                          : l.actionContinue(continueLevel),
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: () {
+                                    SoundService.instance.play(Sfx.tap);
+                                    _open(const BlockLevelsScreen());
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.surfaceHigh,
+                                    foregroundColor: AppColors.ink,
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 16),
+                                    side: BorderSide(
+                                        color: AppColors.accent, width: 1.5),
+                                  ),
+                                  icon: Icon(Icons.view_in_ar_rounded,
+                                      size: 20, color: AppColors.accentSoft),
+                                  label: const Text('3D'),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 10),
                           Row(

@@ -17,6 +17,12 @@
   "tooltipSettings": "Pengaturan",
   "tooltipBack": "Kembali",
 
+  "nav3d": "Balok 3D",
+  "blocksResetView": "Atur ulang tampilan",
+  "blocksTipTap": "Ketuk balok. Balok terbang ke arah panahnya.",
+  "blocksTipTurn": "Geser untuk memutar bentuk dan melihat sisi belakangnya.",
+  "blocksTipMarks": "Titik: balok keluar dari sisi ini. Silang: ini bagian belakangnya.",
+
   "levelsTitle": "Level",
   "levelsStarsOf": "{earned} dari {total}",
 

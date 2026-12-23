@@ -58,6 +58,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tooltipBack => 'वापस';
 
   @override
+  String get nav3d => '3D ब्लॉक';
+
+  @override
+  String get blocksResetView => 'सीधा करें';
+
+  @override
+  String get blocksTipTap =>
+      'ब्लॉक पर टैप करें। वह अपने तीर की दिशा में उड़ जाएगा।';
+
+  @override
+  String get blocksTipTurn => 'घुमाने के लिए उँगली खिसकाएँ और पीछे भी देखें।';
+
+  @override
+  String get blocksTipMarks =>
+      'बिंदु: ब्लॉक इसी तरफ़ से निकलेगा। क्रॉस: यह उसका पिछला हिस्सा है।';
+
+  @override
   String get levelsTitle => 'लेवल';
 
   @override

@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/block_catalog.dart';
 import '../logic/level_generator.dart';
 
 class DailyRecord {
@@ -25,6 +27,8 @@ class AppStore extends ChangeNotifier {
 
   static const _keyMax = 'max_unlocked_level';
   static const _keyStars = 'level_stars_';
+  static const _keyMax3d = 'max_unlocked_level_3d';
+  static const _keyStars3d = 'level_stars_3d_';
   static const _keySound = 'settings_sound';
   static const _keyHaptics = 'settings_haptics';
   static const _keySeenHowTo = 'seen_how_to';
@@ -83,6 +87,10 @@ class AppStore extends ChangeNotifier {
       await _prefs!.remove('$_keyStars$i');
     }
     await _prefs!.remove(_keyMax);
+    for (var i = 1; i <= BlockCatalog.count; i++) {
+      await _prefs!.remove('$_keyStars3d$i');
+    }
+    await _prefs!.remove(_keyMax3d);
     notifyListeners();
   }
 
@@ -104,6 +112,36 @@ class AppStore extends ChangeNotifier {
       if (starsFor(i) > 0) n++;
     }
     return n;
+  }
+
+  // —— 3D mode ——
+  //
+  // Kept apart from the 2D campaign: the two number their levels separately,
+  // and the 2D totals feed the leaderboard and the timing of ads and ratings.
+
+  int get maxUnlocked3d => max(1, _prefs?.getInt(_keyMax3d) ?? 1);
+
+  bool isUnlocked3d(int levelId) => levelId <= maxUnlocked3d;
+
+  int starsFor3d(int levelId) => _prefs?.getInt('$_keyStars3d$levelId') ?? 0;
+
+  int get totalStars3d {
+    var sum = 0;
+    for (var i = 1; i <= BlockCatalog.count; i++) {
+      sum += starsFor3d(i);
+    }
+    return sum;
+  }
+
+  Future<void> completeLevel3d(int levelId, {required int stars}) async {
+    await init();
+    if (stars > starsFor3d(levelId)) {
+      await _prefs!.setInt('$_keyStars3d$levelId', stars);
+    }
+    if (levelId + 1 > maxUnlocked3d) {
+      await _prefs!.setInt(_keyMax3d, levelId + 1);
+    }
+    notifyListeners();
   }
 
   // —— Settings ——

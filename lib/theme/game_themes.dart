@@ -18,6 +18,7 @@ class GameTheme {
     required this.danger,
     required this.gridLine,
     required this.arrowPalette,
+    required this.blockTones,
     this.line,
     this.lineAccent,
   });
@@ -45,6 +46,19 @@ class GameTheme {
   /// Second stroke colour, carried by roughly one arrow in seven. Pure
   /// decoration — it breaks up a dense board the way the reference art does.
   final Color? lineAccent;
+
+  /// Which three of [arrowPalette] colour the blocks of the 3D mode, one per
+  /// axis they slide along. Chosen to stay apart from each other when a face
+  /// is in shadow, and from [accent], which is what a hint lights up in.
+  final (int, int, int) blockTones;
+
+  /// Colour of a 3D block that slides along [axis]: 0 sideways, 1 up and
+  /// down, 2 front to back.
+  Color blockColor(int axis) => arrowPalette[switch (axis) {
+        0 => blockTones.$1,
+        1 => blockTones.$2,
+        _ => blockTones.$3,
+      }];
 
   Color get arrowLine => line ?? arrowPalette.first;
   Color get arrowAccent => lineAccent ?? Colors.white;
@@ -79,6 +93,7 @@ class GameThemes {
       Color(0xFFA78BFA),
       Color(0xFFFFE66D),
     ],
+    blockTones: (0, 1, 3),
     line: Color(0xFF5CE1E6),
     lineAccent: Color(0xFFFFFFFF),
   );
@@ -107,6 +122,7 @@ class GameThemes {
       Color(0xFFFDE68A),
       Color(0xFF67E8F9),
     ],
+    blockTones: (0, 1, 4),
     line: Color(0xFFF98A9C),
     lineAccent: Color(0xFFFFFFFF),
   );
@@ -135,6 +151,7 @@ class GameThemes {
       Color(0xFF90E0A8),
       Color(0xFFFFC9A3),
     ],
+    blockTones: (0, 3, 4),
     line: Color(0xFFFF8A4C),
     lineAccent: Color(0xFFFFFFFF),
   );
@@ -163,6 +180,7 @@ class GameThemes {
       Color(0xFFA5B4FC),
       Color(0xFFFDE68A),
     ],
+    blockTones: (0, 3, 5),
     line: Color(0xFF9D7BFF),
     lineAccent: Color(0xFFFFFFFF),
   );
@@ -191,6 +209,7 @@ class GameThemes {
       Color(0xFF80CBC4),
       Color(0xFFFFE082),
     ],
+    blockTones: (1, 4, 5),
     line: Color(0xFFBDBDBD),
     lineAccent: Color(0xFFFFFFFF),
   );
@@ -219,6 +238,7 @@ class GameThemes {
       Color(0xFF80CBC4),
       Color(0xFFFFF59D),
     ],
+    blockTones: (0, 3, 4),
     line: Color(0xFFFFC107),
     lineAccent: Color(0xFFFFFFFF),
   );

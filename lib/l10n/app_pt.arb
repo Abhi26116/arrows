@@ -17,6 +17,12 @@
   "tooltipSettings": "Ajustes",
   "tooltipBack": "Voltar",
 
+  "nav3d": "Blocos 3D",
+  "blocksResetView": "Redefinir visão",
+  "blocksTipTap": "Toque em um bloco. Ele voa para onde a seta aponta.",
+  "blocksTipTurn": "Arraste para girar a forma e ver o outro lado.",
+  "blocksTipMarks": "Ponto: ele sai por este lado. Cruz: esta é a parte de trás.",
+
   "levelsTitle": "Níveis",
   "levelsStarsOf": "{earned} de {total}",
 

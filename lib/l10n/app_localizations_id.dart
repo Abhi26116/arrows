@@ -58,6 +58,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get tooltipBack => 'Kembali';
 
   @override
+  String get nav3d => 'Balok 3D';
+
+  @override
+  String get blocksResetView => 'Atur ulang tampilan';
+
+  @override
+  String get blocksTipTap => 'Ketuk balok. Balok terbang ke arah panahnya.';
+
+  @override
+  String get blocksTipTurn =>
+      'Geser untuk memutar bentuk dan melihat sisi belakangnya.';
+
+  @override
+  String get blocksTipMarks =>
+      'Titik: balok keluar dari sisi ini. Silang: ini bagian belakangnya.';
+
+  @override
   String get levelsTitle => 'Level';
 
   @override
