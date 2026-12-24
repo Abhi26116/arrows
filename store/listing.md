@@ -520,6 +520,14 @@ App Store Connect states the accepted sizes on the slot itself. The iPhone
 slot takes 2556x1179, 1179x2556, 2622x1206 and 1206x2622; the iPad slot takes
 2732x2048, 2048x2732, 2752x2064 and 2064x2752.
 
+## App icon
+
+The game's cube with an arrow running out of each face. `tool/app_icon.dart`
+draws it and `tool/generate_icons.py` writes every size, including the two for
+the websites. The App Store takes the icon out of the build; Play wants
+`store/play/icon_512.png` uploaded by hand. **Put that one up together with the
+build that has the new icon**, or the store and the phone show different ones.
+
 ## Feature graphic (Play)
 
 `store/play/feature_graphic.png`, 1024x500, from

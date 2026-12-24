@@ -78,7 +78,8 @@ App Store, so the **iOS** store build goes through Codemagic
 - `codemagic.yaml` with an `ios-release` workflow (IPA → TestFlight)
 - `tool/build_release.sh` for the Play bundle — refuses to build without a
   keystore, and always passes `--dart-define=LIVE_ADS=true`
-- `tool/generate_icons.py` regenerates every app-icon size from one script
+- `tool/app_icon.dart` draws the app icon and `tool/generate_icons.py` makes
+  every size of it
 
 ## Still needed before going live
 

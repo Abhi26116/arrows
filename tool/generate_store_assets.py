@@ -14,7 +14,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from generate_icons import draw_icon  # noqa: E402
+from generate_icons import icon  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'store/play')
@@ -119,8 +119,7 @@ def feature_graphic():
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
 
-    icon = os.path.join(OUT, 'icon_512.png')
-    draw_icon(512).convert('RGB').save(icon)
+    icon(512).save(os.path.join(OUT, 'icon_512.png'), optimize=True)
     print('play icon      : store/play/icon_512.png  (512x512)')
 
     fg = os.path.join(OUT, 'feature_graphic.png')
