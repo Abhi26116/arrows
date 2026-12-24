@@ -114,10 +114,11 @@ void main() {
     ));
     await tester.pump();
 
+    // Only the 3x3 corner with arrows in it is shown.
     Future<Offset> cell(int row, int col) async {
       final rect = tester.getRect(find.byType(GameBoard));
-      final size = math.min(rect.width / 5, rect.height / 5);
-      final origin = rect.center - Offset(size * 5 / 2, size * 5 / 2);
+      final size = math.min(rect.width / 3, rect.height / 3);
+      final origin = rect.center - Offset(size * 3 / 2, size * 3 / 2);
       return origin + Offset((col + 0.5) * size, (row + 0.5) * size);
     }
 
@@ -241,11 +242,10 @@ void main() {
     );
   });
 
-  testWidgets('the board sits centred under the header on a tall phone',
-      (tester) async {
-    // A square board leaves slack on a tall screen. Split evenly above and
-    // below, so the board reads as centred rather than pinned to the header
-    // with an empty band under it.
+  testWidgets('the arrows sit in the middle of a tall phone', (tester) async {
+    // Level 25 has nothing in its top row, which used to push its arrows down.
+    final level = LevelCatalog.byId(25);
+    expect(level.area, (top: 1, left: 0, rows: 10, cols: 11));
     tester.view.physicalSize = const Size(393, 852) * 3;
     tester.view.devicePixelRatio = 3;
     tester.view.padding = const FakeViewPadding(top: 177, bottom: 102);
@@ -255,23 +255,62 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.dark,
-      home: GameScreen(customLevel: LevelCatalog.byId(72)),
+      home: GameScreen(customLevel: level),
     ));
     await tester.pump();
 
-    final box = tester.getRect(find.byType(GameBoard));
-    final side = math.min(box.width, box.height);
-    final boardTop = box.center.dy - side / 2;
-    final boardBottom = boardTop + side;
-    final total = LevelCatalog.byId(72).arrows.length;
-    final counter = tester.getRect(find.text('0/$total'));
-    final safeBottom = 852 - 102 / 3;
+    final arrows = tester.getRect(
+      find.descendant(
+        of: find.byType(GameBoard),
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.foregroundPainter != null,
+        ),
+      ),
+    );
+    expect(arrows.width / arrows.height, closeTo(11 / 10, 0.001));
+    expect(arrows.center.dx, closeTo(393 / 2, 0.5));
+    expect(arrows.center.dy, closeTo(852 / 2, 16));
+    expect(
+      arrows.bottom,
+      lessThan(tester.getRect(find.byIcon(Icons.lightbulb_outline_rounded)).top),
+    );
+  });
 
-    final above = boardTop - counter.bottom;
-    final below = safeBottom - boardBottom;
-    expect(above, greaterThan(48), reason: 'a tall phone has slack to share');
-    expect((above - below).abs(), lessThan(1),
-        reason: 'slack should split evenly above and below the board');
+  testWidgets('arrows are tapped where they are drawn on a trimmed board',
+      (tester) async {
+    // Level 8 shows neither its first column nor its last row and column.
+    final level = LevelCatalog.byId(8);
+    final area = level.area;
+    expect(area.left, 1);
+    expect(area.rows, lessThan(level.rows));
+
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.dark,
+      home: GameScreen(customLevel: level),
+    ));
+    await tester.pump();
+
+    final session = tester.widget<GameBoard>(find.byType(GameBoard)).session;
+    while (session.controller.remaining > 0) {
+      final left = session.controller.remaining;
+      final id = session.controller.clearableArrowIds().first;
+      final (row, col) = session.controller.arrows[id]!.cells.last;
+      final box = tester.getRect(find.byType(GameBoard));
+      final cell = math.min(box.width / area.cols, box.height / area.rows);
+      await tester.tapAt(
+        box.center +
+            Offset(
+              (col - area.left + 0.5 - area.cols / 2) * cell,
+              (row - area.top + 0.5 - area.rows / 2) * cell,
+            ),
+      );
+      await tester.pumpAndSettle();
+      expect(session.controller.remaining, left - 1);
+    }
+    expect(session.mistakes, 0);
+    expect(find.text('CLEARED'), findsOneWidget);
   });
 
   testWidgets('header title and hearts sit on the screen centre',

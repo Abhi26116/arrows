@@ -166,32 +166,38 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final c = widget.session.controller;
+    final area = widget.session.area;
     return LayoutBuilder(
       builder: (context, constraints) {
         final cell = math.min(
-          constraints.maxWidth / c.cols,
-          constraints.maxHeight / c.rows,
+          constraints.maxWidth / area.cols,
+          constraints.maxHeight / area.rows,
         );
-        final boardW = cell * c.cols;
-        final boardH = cell * c.rows;
+        final board = Size(cell * area.cols, cell * area.rows);
 
-        return Center(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (details) {
-              final hit = _arrowNear(c, details.localPosition, cell);
-              if (hit != null) widget.onTap(hit.id);
-            },
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) {
+            // Taps count all over the box the board is centred in, so that a
+            // near miss past its outermost arrows is still a near miss.
+            final corner = Offset(
+              (constraints.maxWidth - board.width) / 2 - area.left * cell,
+              (constraints.maxHeight - board.height) / 2 - area.top * cell,
+            );
+            final hit = _arrowNear(c, details.localPosition - corner, cell);
+            if (hit != null) widget.onTap(hit.id);
+          },
+          child: Center(
             child: CustomPaint(
               foregroundPainter: _SparkPainter(
                 _sparks,
+                area,
                 cell,
                 _sparkController,
               ),
-              size: Size(boardW, boardH),
+              size: board,
               painter: _BoardPainter(
-                rows: c.rows,
-                cols: c.cols,
+                area: area,
                 cell: cell,
                 arrows: c.arrows.values.toList(),
                 captives: c.captives,
@@ -231,9 +237,11 @@ class _Spark {
 }
 
 class _SparkPainter extends CustomPainter {
-  _SparkPainter(this.sparks, this.cell, this.time) : super(repaint: time);
+  _SparkPainter(this.sparks, this.area, this.cell, this.time)
+      : super(repaint: time);
 
   final List<_Spark> sparks;
+  final BoardArea area;
   final double cell;
   final Animation<double> time;
 
@@ -243,6 +251,9 @@ class _SparkPainter extends CustomPainter {
     final paint = Paint()..blendMode = BlendMode.plus;
     // Fast at first, then hanging in the air.
     final gone = Curves.easeOutCubic.transform(time.value);
+    canvas
+      ..save()
+      ..translate(-area.left * cell, -area.top * cell);
     for (final s in sparks) {
       final left = 1 - time.value / s.life;
       if (left <= 0) continue;
@@ -256,17 +267,17 @@ class _SparkPainter extends CustomPainter {
         )
         ..drawCircle(at, r, paint..color = s.color.withValues(alpha: left));
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_SparkPainter old) =>
-      old.sparks != sparks || old.cell != cell;
+      old.sparks != sparks || old.area != area || old.cell != cell;
 }
 
 class _BoardPainter extends CustomPainter {
   _BoardPainter({
-    required this.rows,
-    required this.cols,
+    required this.area,
     required this.cell,
     required this.arrows,
     required this.captives,
@@ -285,8 +296,7 @@ class _BoardPainter extends CustomPainter {
     required this.pulse,
   }) : super(repaint: Listenable.merge([fly, shake, pulse]));
 
-  final int rows;
-  final int cols;
+  final BoardArea area;
   final double cell;
   final List<ArrowPiece> arrows;
   final List<Captive> captives;
@@ -335,11 +345,11 @@ class _BoardPainter extends CustomPainter {
       final grid = Paint()
         ..color = gridColor.withOpacity(0.30)
         ..strokeWidth = 1;
-      for (var r = 1; r < rows; r++) {
+      for (var r = 1; r < area.rows; r++) {
         canvas.drawLine(
             Offset(0, r * cell), Offset(size.width, r * cell), grid);
       }
-      for (var c = 1; c < cols; c++) {
+      for (var c = 1; c < area.cols; c++) {
         canvas.drawLine(
             Offset(c * cell, 0), Offset(c * cell, size.height), grid);
       }
@@ -352,6 +362,10 @@ class _BoardPainter extends CustomPainter {
       canvas.drawRRect(frame, border);
     }
 
+    // From here on everything goes by its row and column in the level.
+    canvas
+      ..save()
+      ..translate(-area.left * cell, -area.top * cell);
     final stroke = arrowStroke(cell);
 
     // The quiet arrows go down as two batched paths, one per line colour, so
@@ -405,6 +419,7 @@ class _BoardPainter extends CustomPainter {
     }
 
     _paintFlight(canvas, stroke);
+    canvas.restore();
   }
 
   /// An animal is penned while any arrow still stands on the ring of cells

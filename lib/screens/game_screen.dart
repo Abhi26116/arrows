@@ -56,11 +56,11 @@ const double _buttonColumn = 16 + 48 + 8;
 /// Where the board sits in the space under the progress bar: how big it is,
 /// and how far down that space it starts.
 ///
-/// The board is centred in that space. The one thing allowed to move it off
-/// centre is the pair of floating buttons in the bottom-right corner: a board
-/// that would run into them is lifted just far enough to clear them, and no
-/// further. Shrinking it instead would cost every cell on the board for the
-/// sake of the empty space around it.
+/// A board too wide to stand beside the floating buttons in the bottom-right
+/// corner is centred between the progress bar and those buttons. The header
+/// takes up about as much of the screen as the buttons do, so that is also the
+/// middle of the screen. Centred in all of the space instead, the board looks
+/// as if it had slipped down.
 @visibleForTesting
 ({double side, double top}) placeBoard(Size space) {
   // The largest square that clears the buttons by ending above them — what a
@@ -77,12 +77,8 @@ const double _buttonColumn = 16 + 48 + 8;
   );
   final side = math.max(0.0, math.max(above, beside));
   final reachesButtons = side > space.width - _buttonColumn * 2;
-  final lowest =
-      space.height - side - (reachesButtons ? _buttonBand : _boardGutter);
-  final top = ((space.height - side) / 2)
-      .clamp(_boardGutter, math.max(_boardGutter, lowest))
-      .toDouble();
-  return (side: side, top: top);
+  final room = space.height - (reachesButtons ? _buttonBand : 0);
+  return (side: side, top: math.max(_boardGutter, (room - side) / 2));
 }
 
 class _GameScreenState extends State<GameScreen> {

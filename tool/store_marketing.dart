@@ -144,14 +144,15 @@ const _bands = ['theme_ocean', 'theme_jungle', 'theme_ember', 'theme_candy'];
 /// changing the phone.
 const _shaper = '06_expert_board';
 
-/// Room left under that board. Any more and the hint button, which floats
-/// below it, comes into the picture cut in half.
-const _underBoard = 0.035;
+/// Room left under that board: about as much as there is above it. Much more
+/// and the hint button, which floats below it, comes into the picture cut in
+/// half; much less and the phone gets too short to look like one.
+const _underBoard = 0.10;
 
 /// A board that ends lower than this stands next to those buttons, as it does
 /// on a tablet. There is no dead space to cut there, so the whole screen is
 /// shown.
-const _fullScreenFrom = 0.84;
+const _fullScreenFrom = 0.78;
 
 Future<ui.Image> _decode(String path) async {
   final file = File(path);

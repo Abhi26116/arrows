@@ -126,6 +126,10 @@ class PlaySession {
   static const int maxLives = 3;
 
   final LevelData initial;
+
+  /// The part of the grid to show. Fixed for the whole level, so the board
+  /// stays put while it empties.
+  late final BoardArea area = initial.area;
   late GameController controller;
   final List<Map<int, ArrowPiece>> _snapshots = [];
   int moves = 0;

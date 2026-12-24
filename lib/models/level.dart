@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'arrow.dart';
 import 'direction.dart';
 
@@ -53,6 +55,9 @@ class Captive {
 
 enum CaptiveKind { paw, bunny }
 
+/// A block of rows and columns within a level's grid.
+typedef BoardArea = ({int top, int left, int rows, int cols});
+
 class LevelData {
   const LevelData({
     required this.id,
@@ -76,6 +81,25 @@ class LevelData {
 
   /// Shown as the board title: Easy / Medium / Hard / Expert.
   final String difficulty;
+
+  /// The rows and columns that anything stands in. About one level in four has
+  /// an empty one along an edge, and showing it would push the arrows off
+  /// centre and make every cell smaller.
+  BoardArea get area {
+    final cells = [
+      for (final arrow in arrows) ...arrow.cells,
+      for (final captive in captives) ...captive.cells,
+    ];
+    if (cells.isEmpty) return (top: 0, left: 0, rows: rows, cols: cols);
+    final top = cells.map((c) => c.$1).reduce(math.min);
+    final left = cells.map((c) => c.$2).reduce(math.min);
+    return (
+      top: top,
+      left: left,
+      rows: cells.map((c) => c.$1).reduce(math.max) - top + 1,
+      cols: cells.map((c) => c.$2).reduce(math.max) - left + 1,
+    );
+  }
 
   LevelData clone() => LevelData(
         id: id,
