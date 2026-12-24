@@ -578,6 +578,9 @@ both slots — what Apple calls a universal asset. The store crops it, so
 everything that matters sits inside the centred 3840x1646 rectangle, which is
 73% of the width and 56% of the height.
 
+It shows the 3D mode on the blue of the new icon, so upload it together with the
+build that has both. Apple reviews it with the version.
+
 ## Required URLs
 
 - Privacy policy — live at https://arrows-privacy.netlify.app

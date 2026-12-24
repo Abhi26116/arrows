@@ -37,7 +37,8 @@ Map<String, Object> _progress() {
     'max_unlocked_level': storeLevel,
     for (var i = 1; i < storeLevel; i++) 'level_stars_$i': i % 7 == 0 ? 2 : 3,
     'max_unlocked_level_3d': storeLevel3d,
-    for (var i = 1; i < storeLevel3d; i++) 'level_stars_3d_$i': i % 9 == 0 ? 2 : 3,
+    for (var i = 1; i < storeLevel3d; i++)
+      'level_stars_3d_$i': i % 9 == 0 ? 2 : 3,
     // Eighteen days in a row up to yesterday, and a week before that. Today's
     // board is still to be played.
     'daily_history': jsonEncode([
@@ -93,18 +94,21 @@ Future<void> playBlocks(WidgetTester tester, int count) async {
 }
 
 /// Where to tap for the highest free block, or the highest that leaves [up].
+/// [yaw] and [pitch] ask what there would be after turning it that far.
 Offset? nextBlock(
   WidgetTester tester,
   BlockSession session, {
   bool up = false,
+  double yaw = 0,
+  double pitch = 0,
 }) {
   final box = tester.renderObject<RenderBox>(find.byType(BlockBoard));
   final look = tester.widget<BlockBoard>(find.byType(BlockBoard)).look!.value;
   final camera = BlockCamera.fit(
     session.level,
     box.size,
-    yaw: look.dx,
-    pitch: look.dy,
+    yaw: look.dx + yaw,
+    pitch: (look.dy + pitch).clamp(-BlockCamera.maxPitch, BlockCamera.maxPitch),
   );
   final cells = [for (final b in session.blocks) ...b.cells];
   bool hits(Offset at, int id) {

@@ -158,20 +158,28 @@ live.
 - Google Play (after production): `https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game`
 
 **Clips and captions** (Shorts title ≤ 100 chars; the first line is what shows).
-Re-record or add clips with `./tool/shorts.sh <level> <name> "<caption>" ["<end caption>"] [hold-frames]`.
+Record them again with `./tool/shorts.sh` (all) or `./tool/shorts.sh <name>`.
+Level, caption, colour and theme of each are in the list at the top of
+`tool/shorts.dart`; a new clip is one more entry there.
 
 | File | Board | On-screen caption | Post title / first line | Hashtags |
 | --- | --- | --- | --- | --- |
-| `challenge_level30.mp4` | 11x11, 30 arrows, 3 s pause first · 18 s | Pause. Which arrows can escape first? | Pause it. Which arrows can escape first? 🤔 #shorts | #puzzle #brainteaser #logicpuzzle #puzzlegame #iqtest |
-| `hindi_level56.mp4` | 15x15, 83 arrows · 28 s | क्या आप सारे तीर सही क्रम में निकाल सकते हैं? | क्या आप सारे तीर सही क्रम में निकाल सकते हैं? 🧠 #shorts | #पहेली #dimagikhel #puzzle #brainteaser #indiangamer |
-| `satisfying_level200.mp4` | 18x18, 110 arrows · 29 s | Clearing an 18x18 board, one arrow at a time | So satisfying… every arrow out in the right order ✅ | #satisfying #oddlysatisfying #puzzle #mobilegames |
+| `cube_satisfying.mp4` | 3D level 10, 69 blocks · 27 s | Taking a cube apart, one block at a time | Taking a whole cube apart, one block at a time 🧊 | #satisfying #oddlysatisfying #puzzle #3dpuzzle #mobilegames |
+| `cube_challenge.mp4` | 3D level 5, 24 blocks, 3 s pause first · 20 s | Pause. Which block goes first? | Pause it. Which block goes first? 🤔 #shorts | #puzzle #brainteaser #3dpuzzle #logicpuzzle #iqtest |
+| `challenge_level30.mp4` | 11x11, 30 arrows, 3 s pause first · 19 s | Pause. Which arrows can escape first? | Pause it. Which arrows can escape first? 🤔 #shorts | #puzzle #brainteaser #logicpuzzle #puzzlegame #iqtest |
+| `hindi_level56.mp4` | 15x15, 83 arrows · 29 s | क्या आप सारे तीर सही क्रम में निकाल सकते हैं? | क्या आप सारे तीर सही क्रम में निकाल सकते हैं? 🧠 #shorts | #पहेली #dimagikhel #puzzle #brainteaser #indiangamer |
+| `satisfying_level200.mp4` | 18x18, 110 arrows · 30 s | Clearing an 18x18 board, one arrow at a time | So satisfying… every arrow out in the right order ✅ | #satisfying #oddlysatisfying #puzzle #mobilegames |
 | `level600.mp4` | 18x18, the last board · 29 s | Level 600. The last board. | Level 600. The last board. Can you get this far? | #puzzle #hardpuzzle #logicgame #puzzlegame #shorts |
 
-Big boards play at up to 2x so every clip lands near 28 seconds. Every clip
-ends on the game's own "Cleared" card with "Arrows: Tap Escape
-Puzzle / Free on the App Store" (Hindi clip: "Arrows: तीर पहेली / App Store पर
-मुफ़्त"). Post `level600.mp4` and `satisfying_level200.mp4` only after 1.1.0 is
-live — the App Store version before it has 80 levels.
+**Post them only once the version with the 3D mode is live.** Every clip ends on
+the new icon and shows the new look, and the two cube clips play a mode the
+version before it does not have.
+
+Big flat boards play at up to 2x so that every clip stays under 30 seconds.
+Every clip ends on the game's own "Cleared" card with the icon and "Arrows: Tap
+Escape Puzzle / Free on the App Store" (Hindi clip: "Arrows: तीर पहेली / App
+Store पर मुफ़्त"). The flat boards wear themes that are free or bought with coins,
+never the paid ones.
 
 **Description (all clips)**
 ```

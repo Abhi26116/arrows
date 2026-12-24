@@ -18,26 +18,27 @@
 import 'dart:math';
 
 import 'package:arrows_game/data/progress_store.dart';
+import 'package:arrows_game/logic/block_catalog.dart';
+import 'package:arrows_game/logic/block_puzzle.dart';
 import 'package:arrows_game/logic/game_controller.dart';
 import 'package:arrows_game/logic/level_generator.dart';
-import 'package:arrows_game/theme/game_themes.dart';
+import 'package:arrows_game/theme/block_worlds.dart';
 import 'package:arrows_game/theme/theme_controller.dart';
+import 'package:arrows_game/widgets/block_board.dart';
 import 'package:arrows_game/widgets/game_board.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'store_fonts.dart';
+import 'store_play.dart';
 
 const _size = Size(5244, 2950);
 const _dpr = 2.0;
 
-/// Sixteen by nine, so the board fills a sixteen-by-nine frame exactly — no
-/// letterboxing, and the art is the game's own rather than a decoration of
-/// it. Short arrows and a high fill: at this scale a long arrow is a bare
-/// line with its head somewhere off in the distance, and what makes the
-/// picture read as *arrows* is the heads.
+/// The flat game, faint behind the cube. Sixteen by nine, so that it fills the
+/// frame, with short arrows and a high fill: at this scale a long arrow is a
+/// bare line with its head somewhere off in the distance.
 final _board = LevelGenerator(Random(5)).generate(
   id: 1000,
   rows: 9,
@@ -67,125 +68,119 @@ void main() {
     tester.view.devicePixelRatio = _dpr;
     addTearDown(tester.view.reset);
 
-    final logical = _size / _dpr;
+    final cube = BlockSession(BlockCatalog.byId(10));
     await tester.pumpWidget(
       MediaQuery(
-        data: MediaQueryData(size: logical),
-        child: const Directionality(
+        data: MediaQueryData(size: _size / _dpr),
+        child: Directionality(
           textDirection: TextDirection.ltr,
-          child: _Header(),
+          child: _Header(cube),
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 120));
+    // A few blocks gone, and one caught on its way up.
+    await playBlocks(tester, 9);
 
     await expectLater(
       find.byType(_Header),
       matchesGoldenFile('../store/header/header_universal.png'),
     );
+    await tester.pumpWidget(const SizedBox());
   });
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  _Header(this.cube);
+
+  final BlockSession cube;
+  final _look = ValueNotifier(Offset.zero);
 
   @override
   Widget build(BuildContext context) {
-    const line = Color(0xFFF98A9C);
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth;
         final h = box.maxHeight;
         return DecoratedBox(
-          decoration: const BoxDecoration(color: Colors.black),
+          // The colours of the icon, so that the two belong together.
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0E8FD0), Color(0xFF1D3FBF), Color(0xFF2A0F78)],
+              stops: [0, 0.5, 1],
+            ),
+          ),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // The board, filling the frame edge to edge.
-              GameBoard(
-                session: PlaySession(_board),
-                onTap: (_) {},
+              // Gone in the middle, where the words and the cube are.
+              Opacity(
+                opacity: 0.17,
+                child: ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (rect) => const RadialGradient(
+                    radius: 0.5,
+                    colors: [
+                      Color(0x00FFFFFF),
+                      Color(0x00FFFFFF),
+                      Colors.white,
+                    ],
+                    stops: [0, 0.62, 1],
+                    transform: _Flat(1.9),
+                  ).createShader(rect),
+                  child: GameBoard(session: PlaySession(_board), onTap: (_) {}),
+                ),
               ),
-              // A pool of shadow in the middle, so the wordmark sits on
-              // something rather than fighting the arrows behind it.
-              DecoratedBox(
+              // The light the cube stands in.
+              const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
-                    radius: 0.50,
+                    center: Alignment(0.36, -0.05),
+                    radius: 0.72,
                     colors: [
-                      Colors.black.withOpacity(0.88),
-                      Colors.black.withOpacity(0.62),
-                      Colors.black.withOpacity(0.0),
+                      Color(0xCC8FEBFF),
+                      Color(0x665BB8FF),
+                      Color(0x005BB8FF),
                     ],
-                    stops: const [0, 0.55, 1],
+                    stops: [0, 0.45, 1],
                   ),
                 ),
               ),
-              // The game's own colour, breathing back in at the corners.
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      line.withOpacity(0.16),
-                      Colors.transparent,
-                      GameThemes.midnight.accent.withOpacity(0.16),
-                    ],
-                    stops: const [0, 0.5, 1],
+              // Apple crops this image to shapes as narrow as 3840x1646.
+              // Everything that matters stays inside that rectangle: 13.5% in
+              // from the sides, 22% from the top and bottom.
+              Positioned(
+                left: w * 0.532,
+                top: h * 0.486 - w * 0.16,
+                width: w * 0.32,
+                height: w * 0.32,
+                child: FittedBox(
+                  child: SizedBox.square(
+                    dimension: 480,
+                    child: BlockBoard(
+                      session: cube,
+                      world: BlockWorld.of(1),
+                      look: _look,
+                      onTapBlock: cube.tap,
+                      onSettled: () {},
+                    ),
                   ),
                 ),
               ),
-              Center(
-                child: SizedBox(
-                  // Apple crops this image to shapes as narrow as 3840x1646.
-                  // Everything that matters stays inside that rectangle.
-                  width: w * 0.73,
-                  height: h * 0.56,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'ARROWS',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'DMSans',
-                          fontVariations: const [FontVariation('wght', 800)],
-                          fontWeight: FontWeight.w800,
-                          fontSize: h * 0.175,
-                          height: 1.0,
-                          letterSpacing: h * 0.014,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                                color: Colors.black.withOpacity(0.85),
-                                blurRadius: h * 0.05),
-                            Shadow(
-                                color: line.withOpacity(0.55),
-                                blurRadius: h * 0.10),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: h * 0.035),
-                      Text(
-                        'Clear the board. Order is everything.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'DMSans',
-                          fontVariations: const [FontVariation('wght', 500)],
-                          fontSize: h * 0.048,
-                          height: 1.25,
-                          letterSpacing: h * 0.0012,
-                          color: Colors.white.withOpacity(0.86),
-                          shadows: [
-                            Shadow(
-                                color: Colors.black.withOpacity(0.85),
-                                blurRadius: h * 0.035),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+              Positioned(
+                left: w * 0.157,
+                width: w * 0.345,
+                top: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _line('ARROWS', FontWeight.w800, 0.03, w * 0.345),
+                    SizedBox(height: h * 0.012),
+                    _line('Take the cube apart', FontWeight.w600, 0, w * 0.338),
+                  ],
                 ),
               ),
             ],
@@ -194,4 +189,44 @@ class _Header extends StatelessWidget {
       },
     );
   }
+
+  Widget _line(String text, FontWeight weight, double spacing, double width) =>
+      SizedBox(
+        width: width,
+        child: FittedBox(
+          fit: BoxFit.fitWidth,
+          child: Text(
+            text,
+            style: TextStyle(
+              fontFamily: 'DMSans',
+              fontVariations: [FontVariation('wght', weight.value.toDouble())],
+              fontWeight: weight,
+              fontSize: 100,
+              height: 1.05,
+              letterSpacing: 100 * spacing,
+              color: Colors.white,
+              shadows: const [
+                Shadow(
+                  color: Color(0x66081050),
+                  blurRadius: 22,
+                  offset: Offset(0, 5),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// Stretches a round gradient sideways.
+class _Flat extends GradientTransform {
+  const _Flat(this.by);
+
+  final double by;
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) =>
+      Matrix4.translationValues(bounds.center.dx, 0, 0)
+        ..multiply(Matrix4.diagonal3Values(by, 1, 1))
+        ..multiply(Matrix4.translationValues(-bounds.center.dx, 0, 0));
 }
