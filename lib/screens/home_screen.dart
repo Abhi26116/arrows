@@ -265,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+                padding: EdgeInsets.fromLTRB(20, topBarGap, 20, 6),
                 child: Row(
                   children: [
                     Expanded(

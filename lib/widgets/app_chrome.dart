@@ -1,7 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:arrows_game/l10n/app_localizations.dart';
 
 import '../theme/app_theme.dart';
+
+/// The gap between the status bar and the bar of buttons under it.
+///
+/// The inset of an iPhone already ends some way below its clock. On Android it
+/// ends with the status icons themselves, and eight points under them the
+/// buttons looked stuck to them.
+double get topBarGap =>
+    defaultTargetPlatform == TargetPlatform.android ? 18 : 8;
 
 /// Circular icon button used for every chrome control in the app — screen
 /// headers, board controls, floating actions.
@@ -96,7 +105,7 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: EdgeInsets.fromLTRB(16, topBarGap, 16, 4),
       child: Row(
         children: [
           if (showBack) ...[

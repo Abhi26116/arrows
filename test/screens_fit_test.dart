@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:arrows_game/data/progress_store.dart';
 import 'package:arrows_game/l10n/app_localizations.dart';
 import 'package:arrows_game/logic/rewards.dart';
+import 'package:arrows_game/screens/block_game_screen.dart';
 import 'package:arrows_game/screens/daily_history_screen.dart';
+import 'package:arrows_game/screens/game_screen.dart';
 import 'package:arrows_game/screens/home_screen.dart';
 import 'package:arrows_game/screens/level_select_screen.dart';
 import 'package:arrows_game/screens/more_apps_screen.dart';
@@ -12,11 +14,13 @@ import 'package:arrows_game/screens/shop_screen.dart';
 import 'package:arrows_game/screens/sounds_screen.dart';
 import 'package:arrows_game/screens/themes_screen.dart';
 import 'package:arrows_game/theme/app_theme.dart';
+import 'package:arrows_game/widgets/app_chrome.dart';
 import 'package:arrows_game/widgets/coin.dart';
 import 'package:arrows_game/widgets/game_chrome.dart';
 import 'package:arrows_game/widgets/home_cards.dart';
 import 'package:arrows_game/widgets/reward_panels.dart';
 import 'package:arrows_game/widgets/unlock_offers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -229,6 +233,33 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
   });
+
+  // An iPhone's inset keeps the buttons away from its clock. Android's ends
+  // with the status icons, so the screens add to it.
+  for (final (name, screen) in <(String, Widget Function())>[
+    ('home', () => const HomeScreen()),
+    ('settings', () => const SettingsScreen()),
+    ('a board', () => const GameScreen(levelId: 3)),
+    ('a shape', () => const BlockGameScreen(levelId: 3)),
+  ]) {
+    testWidgets('$name keeps its buttons off the status bar', (tester) async {
+      await someWayIn();
+      final android = defaultTargetPlatform == TargetPlatform.android;
+      for (final phone in const [Size(320, 568), Size(360, 800)]) {
+        size(tester, phone);
+        tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+        await tester.pumpWidget(app(screen()));
+        await tester.pump(const Duration(seconds: 1));
+        final bar = tester.getRect(find.byType(CircleIconButton).first);
+        expect(bar.top, 24 + (android ? 18 : 8), reason: '$phone');
+        expect(tester.takeException(), isNull, reason: '$phone');
+      }
+      await tester.pumpWidget(const SizedBox());
+    },
+        variant: const TargetPlatformVariant(
+          {TargetPlatform.android, TargetPlatform.iOS},
+        ));
+  }
 
   testWidgets('a broken streak is mended with coins', (tester) async {
     size(tester, const Size(390, 844));
