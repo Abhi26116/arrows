@@ -21,8 +21,8 @@ also what the home-screen label says (`CFBundleDisplayName`). 1.0 shipped as
 **The US store also indexes Spanish (Mexico)**, so its keyword field doubles as
 a second US keyword field.
 
-The texts below describe the app from commit `fca4038` on: the 3D mode, coins,
-missions, the daily gift and the new themes. **Do not paste them while 1.1.0 is
+The texts below describe the app from commit `8601cc4` on: the 3D mode, coins,
+missions, the daily gift, the new themes and the sound styles. **Do not paste them while 1.1.0 is
 still the version people download.** The promotional text and all Play texts go
 live without a new build, so they are the easy ones to put up too early.
 
@@ -84,6 +84,7 @@ WHAT YOU GET
 • 600 boards in 20 packs, from a gentle 3x3 opener to dense 18x18 mazes
 • Four difficulties — Easy, Medium, Hard, Expert
 • Ten neon themes: three free, four to earn with coins, and a Theme Pack that opens them all
+• Nine sound styles: three free, two for coins, four with the Theme Pack
 • Three hearts per board — the ones you have left become your stars
 • Undo, hints and an optional cell grid when a board gets tight
 
@@ -106,6 +107,7 @@ Arrows is now in 3D, and there is something new every day.
 • Three missions a day, a daily gift and star chests
 • Earn coins as you play. Spend them on hints and four new themes
 • A calendar for your streak, and a daily reminder if you want one
+• Nine sound styles: marimba, bubbles, piano and more
 ```
 
 ## Spanish (Mexico)
@@ -158,6 +160,7 @@ QUÉ INCLUYE
 • 600 tableros en 20 capítulos, desde un 3x3 tranquilo hasta laberintos de 18x18
 • Cuatro dificultades: Fácil, Medio, Difícil y Experto
 • Diez temas de neón: tres gratis, cuatro que consigues con monedas y un Pack de temas que los abre todos
+• Nueve estilos de sonido: tres gratis, dos con monedas y cuatro con el Pack de temas
 • Tres corazones por tablero: los que te queden se convierten en tus estrellas
 • Deshacer, pistas y una cuadrícula opcional para los tableros más apretados
 
@@ -180,6 +183,7 @@ Arrows ahora está en 3D, y hay algo nuevo cada día.
 • Tres misiones al día, un regalo diario y cofres de estrellas
 • Gana monedas al jugar y cámbialas por pistas y cuatro temas nuevos
 • Un calendario para tu racha y un recordatorio diario, si lo quieres
+• Nueve estilos de sonido: marimba, burbujas, piano y más
 ```
 
 ## Portuguese (Brazil)
@@ -232,6 +236,7 @@ O QUE VEM NO JOGO
 • 600 tabuleiros em 20 capítulos, de um 3x3 tranquilo a labirintos de 18x18
 • Quatro dificuldades: Fácil, Médio, Difícil e Expert
 • Dez temas neon: três grátis, quatro que você consegue com moedas e um Pacote de temas que abre todos
+• Nove estilos de som: três grátis, dois com moedas e quatro com o Pacote de temas
 • Três corações por tabuleiro: os que sobrarem viram suas estrelas
 • Desfazer, dicas e uma grade opcional para os tabuleiros mais apertados
 
@@ -254,6 +259,7 @@ Arrows agora está em 3D, e tem algo novo todo dia.
 • Três missões por dia, um presente diário e baús de estrelas
 • Ganhe moedas jogando e troque por dicas e quatro temas novos
 • Um calendário para a sua sequência e um lembrete diário, se você quiser
+• Nove estilos de som: marimba, bolhas, piano e mais
 ```
 
 ## Indonesian
@@ -306,6 +312,7 @@ YANG KAMU DAPATKAN
 • 600 papan dalam 20 bab, dari 3x3 yang santai hingga labirin 18x18 yang padat
 • Empat tingkat kesulitan: Mudah, Sedang, Sulit, dan Pakar
 • Sepuluh tema neon: tiga gratis, empat bisa didapat dengan koin, dan Paket tema yang membuka semuanya
+• Sembilan gaya suara: tiga gratis, dua dengan koin, dan empat dengan Paket tema
 • Tiga hati per papan: hati yang tersisa menjadi bintangmu
 • Urungkan, petunjuk, dan garis kotak opsional saat papan terasa sempit
 
@@ -328,6 +335,7 @@ Arrows kini hadir dalam 3D, dan selalu ada yang baru setiap hari.
 • Tiga misi sehari, hadiah harian, dan peti bintang
 • Kumpulkan koin sambil bermain, tukar dengan petunjuk dan empat tema baru
 • Kalender untuk beruntunmu, dan pengingat harian kalau kamu mau
+• Sembilan gaya suara: marimba, gelembung, piano, dan lainnya
 ```
 
 ## Hindi
@@ -380,6 +388,7 @@ Arrows एक लॉजिक पहेली है। किसी तीर �
 • 20 चैप्टर में 600 बोर्ड, आसान 3x3 से लेकर घने 18x18 तक
 • चार स्तर: आसान, मध्यम, कठिन और एक्सपर्ट
 • दस नियॉन थीम: तीन मुफ़्त, चार सिक्कों से, और एक थीम पैक जो सभी थीम खोल देता है
+• नौ साउंड स्टाइल: तीन मुफ़्त, दो सिक्कों से, और चार थीम पैक के साथ
 • हर बोर्ड पर तीन दिल: जितने बचेंगे, उतने सितारे मिलेंगे
 • मुश्किल बोर्ड के लिए अनडू, संकेत और ग्रिड
 
@@ -402,6 +411,7 @@ Arrows अब 3D में, और हर दिन कुछ नया।
 • रोज़ तीन मिशन, डेली गिफ़्ट और सितारों का बक्सा
 • खेलते हुए सिक्के कमाएँ, और उनसे संकेत और चार नई थीम लें
 • स्ट्रीक का कैलेंडर, और चाहें तो रोज़ का रिमाइंडर
+• नौ साउंड स्टाइल: मरिम्बा, बबल्स, पियानो और बहुत कुछ
 ```
 
 ---
