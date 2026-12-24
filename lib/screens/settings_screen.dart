@@ -5,9 +5,11 @@ import 'package:arrows_game/l10n/app_localizations.dart';
 
 import '../data/progress_store.dart';
 import '../services/consent_service.dart';
+import '../services/reminder_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
+import '../widgets/reward_panels.dart';
 import 'language_screen.dart';
 import 'shop_screen.dart';
 import 'themes_screen.dart';
@@ -42,6 +44,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (lang.code == code) return lang.name;
     }
     return code;
+  }
+
+  /// Turning it on asks for the time first. Cancelling that leaves it off.
+  Future<void> _setReminder(bool on) async {
+    SoundService.instance.hapticSelection();
+    if (!on) return ReminderService.instance.turnOff();
+    final at = AppStore.instance.reminderMinutes;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: at ~/ 60, minute: at % 60),
+    );
+    if (time == null || !mounted) return;
+    final allowed = await ReminderService.instance.turnOn(
+      minutes: time.hour * 60 + time.minute,
+    );
+    if (allowed || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).reminderRefused)),
+    );
   }
 
   Future<void> _confirmReset() async {
@@ -115,7 +136,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       unlocked: store.maxUnlocked,
                     ),
                     const SizedBox(height: 18),
-                    SectionLabel(l.navHowTo),
                     _ToggleTile(
                       icon: Icons.grid_on_rounded,
                       title: l.settingsGrid,
@@ -148,8 +168,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         if (v) SoundService.instance.hapticMedium();
                       },
                     ),
+                    const SizedBox(height: 10),
+                    _ToggleTile(
+                      icon: Icons.notifications_none_rounded,
+                      title: l.settingsReminder,
+                      subtitle: store.reminderOn
+                          ? l.settingsReminderOn(reminderTime(context))
+                          : l.settingsReminderOff,
+                      value: store.reminderOn,
+                      onChanged: _setReminder,
+                    ),
                     const SizedBox(height: 22),
-                    SectionLabel(l.settingsAbout),
                     _LinkTile(
                       icon: Icons.shopping_bag_outlined,
                       title: l.settingsShop,
@@ -203,7 +232,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: _confirmReset,
                     ),
                     const SizedBox(height: 24),
-                    const SectionLabel('About'),
+                    SectionLabel(l.settingsAbout),
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -212,11 +241,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         border: Border.all(color: AppColors.surfaceHigh),
                       ),
                       child: Text(
-                        'ARROWS is a path-order puzzle. An arrow leaves the '
-                        'board only when nothing stands in its way — and it '
-                        'blocks along its whole body, not just its head. '
-                        'A blocked tap costs a heart, so read the board '
-                        'before you commit.',
+                        l.settingsAboutBody,
                         style: TextStyle(
                           fontFamily: 'DMSans',
                           color: AppColors.ink.withOpacity(0.9),

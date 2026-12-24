@@ -1,96 +1,174 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/block_worlds.dart';
+import 'coin.dart';
 
-/// One level in a level list: its number and stars, or a padlock.
+/// A level in a level list, in either mode: a raised key in the colour of the
+/// [world] it belongs to, or a padlock.
 class LevelTile extends StatelessWidget {
   const LevelTile({
     super.key,
     required this.id,
+    required this.size,
+    required this.world,
     required this.unlocked,
     required this.isCurrent,
     required this.stars,
     required this.onTap,
+    this.boss = false,
   });
 
   final int id;
+  final double size;
+  final BlockWorld world;
   final bool unlocked;
 
   /// The furthest board reached — the one to play next.
   final bool isCurrent;
   final int stars;
+  final bool boss;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final cleared = stars > 0;
-    final Color background;
-    final Color border;
+    final radius = BorderRadius.circular(size * 0.26);
+    final Color top, bottom, edge, ink;
     if (isCurrent) {
-      background = AppColors.accent.withOpacity(0.16);
-      border = AppColors.accent;
-    } else if (cleared) {
-      background = AppColors.surface;
-      border = AppColors.accent.withOpacity(0.35);
+      top = Color.lerp(world.bright, Colors.white, 0.25)!;
+      bottom = world.bright;
+      edge = Color.lerp(world.glow, Colors.black, 0.25)!;
+      ink = world.deep;
     } else if (unlocked) {
-      background = AppColors.surface;
-      border = AppColors.surfaceHigh;
+      top = Color.lerp(world.glow, Colors.white, 0.12)!;
+      bottom = Color.lerp(world.glow, Colors.black, 0.18)!;
+      edge = Color.lerp(world.glow, Colors.black, 0.62)!;
+      ink = Colors.white;
     } else {
-      background = AppColors.surface.withOpacity(0.4);
-      border = Colors.transparent;
+      top = AppColors.surfaceHigh.withValues(alpha: 0.55);
+      bottom = AppColors.surface.withValues(alpha: 0.55);
+      edge = Colors.black.withValues(alpha: 0.35);
+      ink = AppColors.muted.withValues(alpha: 0.75);
     }
 
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border, width: isCurrent ? 1.6 : 1),
-          ),
-          child: Column(
+    final Widget inside = !unlocked
+        ? Icon(
+            boss ? Icons.workspace_premium_rounded : Icons.lock_rounded,
+            size: size * 0.34,
+            color: ink,
+          )
+        : Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (!unlocked)
+              if (boss)
                 Icon(
-                  Icons.lock_rounded,
-                  color: AppColors.muted.withOpacity(0.7),
-                  size: 22,
-                )
-              else ...[
-                Text(
-                  '$id',
-                  style: TextStyle(
-                    fontFamily: 'DMSans',
-                    fontVariations: const [FontVariation('wght', 700)],
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
+                  Icons.workspace_premium_rounded,
+                  size: size * 0.24,
+                  color: ink,
                 ),
-                const SizedBox(height: 6),
+              SizedBox(
+                height: size * 0.38,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('$id', style: boldText(size * 0.32, ink)),
+                ),
+              ),
+              if (stars > 0)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(3, (i) {
-                    return Icon(
-                      i < stars
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
-                      size: 12,
-                      color: i < stars
-                          ? AppColors.accent
-                          : AppColors.muted.withOpacity(0.45),
-                    );
-                  }),
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Icon(
+                        Icons.star_rounded,
+                        size: size * 0.19,
+                        color: i < stars
+                            ? const Color(0xFFFFD75E)
+                            : Colors.black.withValues(alpha: 0.35),
+                      ),
+                  ],
                 ),
-              ],
             ],
+          );
+
+    return Semantics(
+      button: unlocked,
+      label: '$id',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: unlocked ? onTap : null,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: edge,
+            boxShadow: isCurrent
+                ? [
+                    BoxShadow(
+                      color: world.bright.withValues(alpha: 0.55),
+                      blurRadius: 18,
+                    ),
+                  ]
+                : null,
+          ),
+          padding: EdgeInsets.only(bottom: math.max(3, size * 0.07)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [top, bottom],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: unlocked ? 0.20 : 0.05),
+              ),
+            ),
+            child: Center(child: inside),
           ),
         ),
       ),
     );
   }
+}
+
+/// The name over a group of levels, a line fading out beside it, and how many
+/// of its stars have been won.
+class LevelsHeading extends StatelessWidget {
+  const LevelsHeading({super.key, required this.name, required this.tint, this.stars});
+
+  final String name;
+  final Color tint;
+
+  /// Left out while the group is still locked.
+  final String? stars;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Text(name, style: boldText(15, tint, spacing: 1.8)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Container(
+              height: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    tint.withValues(alpha: 0.5),
+                    tint.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (stars != null) ...[
+            const SizedBox(width: 12),
+            Icon(Icons.star_rounded, size: 15, color: tint),
+            const SizedBox(width: 3),
+            Text(stars!, style: boldText(12, tint)),
+          ],
+        ],
+      );
 }

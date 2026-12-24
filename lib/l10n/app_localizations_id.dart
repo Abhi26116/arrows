@@ -265,7 +265,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsThemes => 'Tema';
 
   @override
-  String get settingsThemesSub => 'Enam palet warna untuk papan';
+  String get settingsThemesSub => 'Sepuluh palet untuk papan';
 
   @override
   String get settingsPrivacy => 'Opsi privasi';
@@ -365,8 +365,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shopThemePack => 'Paket tema';
 
   @override
-  String get shopThemePackBody =>
-      'Buka tema Aurora, Noir, dan Solar selamanya.';
+  String get shopThemePackBody => 'Buka semua tema, selamanya.';
 
   @override
   String get shopBonusHint => 'Petunjuk tambahan';
@@ -489,4 +488,222 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateLater => 'Nanti';
+
+  @override
+  String coinsCount(int count) {
+    return '$count koin';
+  }
+
+  @override
+  String get collect => 'Ambil';
+
+  @override
+  String get homeMissions => 'Misi hari ini';
+
+  @override
+  String get homeMissionsBonus => 'Selesaikan ketiganya untuk bonus';
+
+  @override
+  String get homeMissionsDone => 'Semua selesai. Besok ada lagi.';
+
+  @override
+  String get homeDailyOpen => 'Papan hari ini menunggu';
+
+  @override
+  String get homeDailyDone => 'Selesai hari ini';
+
+  @override
+  String missionWins(int count) {
+    return 'Selesaikan $count papan';
+  }
+
+  @override
+  String missionPieces(int count) {
+    return 'Keluarkan $count panah atau balok';
+  }
+
+  @override
+  String missionStreak(int count) {
+    return 'Keluarkan $count berturut-turut, cepat tanpa salah';
+  }
+
+  @override
+  String missionPerfect(int count) {
+    return 'Menangkan $count papan dengan 3 bintang';
+  }
+
+  @override
+  String missionNoHints(int count) {
+    return 'Menangkan $count papan tanpa petunjuk';
+  }
+
+  @override
+  String missionBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Menangkan $count level 3D',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionDaily => 'Selesaikan papan harian hari ini';
+
+  @override
+  String get giftTitle => 'Hadiah harian';
+
+  @override
+  String giftDay(int day) {
+    return 'Hari $day';
+  }
+
+  @override
+  String get giftBody =>
+      'Hadiah baru tiap hari. Kalau terlewat, hadiahnya menunggu.';
+
+  @override
+  String get giftDouble => 'Gandakan';
+
+  @override
+  String get chestTitle => 'Peti bintang';
+
+  @override
+  String chestToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bintang lagi untuk membuka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chestReady => 'Penuh! Ketuk untuk membuka.';
+
+  @override
+  String get streakToday => 'Hari ini masih terbuka';
+
+  @override
+  String streakBest(int days) {
+    return 'Terbaik: $days';
+  }
+
+  @override
+  String streakSaveTitle(int days) {
+    return 'Selamatkan $days hari beruntunmu';
+  }
+
+  @override
+  String get streakSaveBody =>
+      'Kemarin terlewat. Hari ini masih bisa dilanjutkan.';
+
+  @override
+  String get share => 'Bagikan';
+
+  @override
+  String shareDaily(String date, String stars, String streak, String link) {
+    return 'Arrows · papan harian, $date\n$stars\n$streak\nBisa lebih baik? $link';
+  }
+
+  @override
+  String shopCoinsHeader(int count) {
+    return 'Koin · $count';
+  }
+
+  @override
+  String get shopFreeCoins => 'Koin gratis';
+
+  @override
+  String shopFreeCoinsBody(int coins, int left) {
+    return 'Tonton iklan singkat untuk $coins koin (sisa $left hari ini).';
+  }
+
+  @override
+  String get shopFreeCoinsNone => 'Sudah habis untuk hari ini. Besok ada lagi.';
+
+  @override
+  String get shopHintForCoins => 'Petunjuk dengan koin';
+
+  @override
+  String get shopHintForCoinsBody =>
+      'Kumpulkan koin dari papan dan misi, lalu tukar di sini.';
+
+  @override
+  String coinsMissing(int count) {
+    return 'Kurang $count koin lagi';
+  }
+
+  @override
+  String themesBuyTitle(String name) {
+    return 'Buka $name?';
+  }
+
+  @override
+  String get themesBuyBody => 'Jadi milikmu selamanya.';
+
+  @override
+  String get themesUnlock => 'Buka';
+
+  @override
+  String get settingsReminder => 'Pengingat harian';
+
+  @override
+  String settingsReminderOn(String time) {
+    return 'Pukul $time, di hari kamu belum main';
+  }
+
+  @override
+  String get settingsReminderOff => 'Nonaktif';
+
+  @override
+  String get reminderAskTitle => 'Jaga hari beruntunmu?';
+
+  @override
+  String reminderAskBody(String time) {
+    return 'Satu pengingat sehari pukul $time, dan tidak ada kalau kamu sudah main. Bisa dimatikan di Pengaturan.';
+  }
+
+  @override
+  String get reminderAskYes => 'Ingatkan aku';
+
+  @override
+  String get reminderRefused =>
+      'Notifikasi Arrows nonaktif. Kamu bisa mengizinkannya di pengaturan ponsel.';
+
+  @override
+  String reminderStreakTitle(int days) {
+    return '$days hari beruntunmu berakhir malam ini';
+  }
+
+  @override
+  String get reminderStreakBody =>
+      'Selesaikan papan hari ini untuk menjaganya.';
+
+  @override
+  String get reminderBoardTitle => 'Papan hari ini siap';
+
+  @override
+  String get reminderBoardBody => 'Bisa selesai dengan tiga hati utuh?';
+
+  @override
+  String get reminderGiftTitle => 'Hadiah harianmu menunggu';
+
+  @override
+  String get reminderGiftBody => 'Buka Arrows untuk mengambilnya.';
+
+  @override
+  String get offerTitle => 'Main tanpa gangguan';
+
+  @override
+  String offerBuy(String price) {
+    return 'Hapus iklan · $price';
+  }
+
+  @override
+  String get levelsMore => 'Level lain terbuka saat kamu maju';
+
+  @override
+  String get settingsAboutBody =>
+      'ARROWS adalah teka-teki urutan. Panah hanya keluar kalau jalurnya kosong, dan seluruh badannya menghalangi, bukan cuma kepalanya. Ketukan yang terhalang memakan satu hati, jadi baca papannya dulu.';
 }

@@ -7,23 +7,26 @@ import '../services/ads_service.dart';
 import '../services/iap_service.dart';
 import '../theme/app_theme.dart';
 import 'app_chrome.dart';
+import 'celebration.dart';
+import 'reward_panels.dart';
 
 // What a board is played inside of, whichever kind of board it is: the 2D and
 // the 3D screen share the hearts, the hint button and every panel and question
 // here, so the two modes stay one game.
 
 /// Shows [child] in the card that drops in over a finished board. It can only
-/// be left through one of its own buttons.
+/// be left through one of its own buttons, unless it is [dismissible].
 ///
 /// [behind] is drawn between the board and the card.
 Future<void> showGamePanel(
   BuildContext context,
   Widget child, {
   Widget? behind,
+  bool dismissible = false,
 }) {
   return showGeneralDialog(
     context: context,
-    barrierDismissible: false,
+    barrierDismissible: dismissible,
     barrierLabel: 'panel',
     barrierColor: Colors.black54,
     transitionDuration: const Duration(milliseconds: 320),
@@ -34,6 +37,7 @@ Future<void> showGamePanel(
           child: Material(
             color: Colors.transparent,
             child: Container(
+              constraints: const BoxConstraints(maxWidth: 420),
               margin: const EdgeInsets.symmetric(horizontal: 28),
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
               decoration: BoxDecoration(
@@ -41,13 +45,17 @@ Future<void> showGamePanel(
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: AppColors.surfaceHigh),
               ),
-              child: child,
+              // Only a very short screen, or very large text, has to scroll.
+              child: SingleChildScrollView(child: child),
             ),
           ),
         ),
       );
       if (behind == null) return card;
-      return Stack(fit: StackFit.expand, children: [behind, card]);
+      return Stack(
+        fit: StackFit.expand,
+        children: [IgnorePointer(child: behind), card],
+      );
     },
   );
 }
@@ -63,7 +71,8 @@ class WinPanel extends StatelessWidget {
     required this.hasNext,
     required this.onReplay,
     required this.onNext,
-    this.starRow,
+    this.coins = 0,
+    this.onShare,
   });
 
   final String title;
@@ -77,8 +86,11 @@ class WinPanel extends StatelessWidget {
   final VoidCallback onReplay;
   final VoidCallback onNext;
 
-  /// Shown in place of the plain row of stars.
-  final Widget? starRow;
+  /// What the win paid.
+  final int coins;
+
+  /// Offers to pass the result on, when there is something to say about it.
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -110,22 +122,17 @@ class WinPanel extends StatelessWidget {
           style: TextStyle(color: AppColors.muted, fontSize: 12),
         ),
         const SizedBox(height: 18),
-        starRow ??
-            Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(3, (i) {
-            final on = i < stars;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(
-                on ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: on ? AppColors.accent : AppColors.muted,
-                size: 36,
-              ),
-            );
-          }),
-        ),
-        const SizedBox(height: 22),
+        WinStars(stars: stars),
+        WinCoins(coins: coins),
+        if (onShare != null) ...[
+          const SizedBox(height: 4),
+          TextButton.icon(
+            onPressed: onShare,
+            icon: const Icon(Icons.ios_share_rounded, size: 18),
+            label: Text(l.share),
+          ),
+        ],
+        const SizedBox(height: 14),
         Row(
           children: [
             Expanded(

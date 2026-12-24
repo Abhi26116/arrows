@@ -12,11 +12,13 @@ class ThemeController extends ChangeNotifier {
   GameTheme get theme => _theme;
   GameTheme get palette => _theme;
 
-  /// Free themes always; premium ones with the theme pack, or during a
-  /// rewarded day's trial of that one theme.
+  /// Free themes always; the rest with the theme pack, which opens every one.
+  /// Without it, a theme with a price once it is paid for in coins, and a
+  /// premium one during a rewarded day's trial.
   bool canUse(GameTheme theme) =>
-      !theme.premium ||
+      (!theme.premium && theme.price == 0) ||
       AppStore.instance.themePackOwned ||
+      AppStore.instance.ownsTheme(theme.id) ||
       AppStore.instance.themeTrialActive(theme.id);
 
   /// Also the place a finished trial ends: the saved premium theme is only

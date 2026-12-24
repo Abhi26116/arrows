@@ -266,7 +266,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsThemes => 'Temas';
 
   @override
-  String get settingsThemesSub => 'Seis paletas para el tablero';
+  String get settingsThemesSub => 'Diez paletas para el tablero';
 
   @override
   String get settingsPrivacy => 'Opciones de privacidad';
@@ -366,8 +366,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shopThemePack => 'Pack de temas';
 
   @override
-  String get shopThemePackBody =>
-      'Desbloquea los temas Aurora, Noir y Solar para siempre.';
+  String get shopThemePackBody => 'Desbloquea todos los temas, para siempre.';
 
   @override
   String get shopBonusHint => 'Pista extra';
@@ -491,4 +490,223 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateLater => 'Más tarde';
+
+  @override
+  String coinsCount(int count) {
+    return '$count monedas';
+  }
+
+  @override
+  String get collect => 'Recoger';
+
+  @override
+  String get homeMissions => 'Misiones de hoy';
+
+  @override
+  String get homeMissionsBonus => 'Completa las tres y gana un extra';
+
+  @override
+  String get homeMissionsDone => 'Todo listo. Mañana hay más.';
+
+  @override
+  String get homeDailyOpen => 'El tablero de hoy te espera';
+
+  @override
+  String get homeDailyDone => 'Completado hoy';
+
+  @override
+  String missionWins(int count) {
+    return 'Completa $count tableros';
+  }
+
+  @override
+  String missionPieces(int count) {
+    return 'Saca $count flechas o bloques';
+  }
+
+  @override
+  String missionStreak(int count) {
+    return 'Saca $count seguidas, rápido y sin fallar';
+  }
+
+  @override
+  String missionPerfect(int count) {
+    return 'Gana $count tableros con 3 estrellas';
+  }
+
+  @override
+  String missionNoHints(int count) {
+    return 'Gana $count tableros sin pistas';
+  }
+
+  @override
+  String missionBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gana $count niveles 3D',
+      one: 'Gana un nivel 3D',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionDaily => 'Completa el tablero diario de hoy';
+
+  @override
+  String get giftTitle => 'Regalo diario';
+
+  @override
+  String giftDay(int day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get giftBody => 'Uno nuevo cada día. Si faltas un día, te espera.';
+
+  @override
+  String get giftDouble => 'Duplicar';
+
+  @override
+  String get chestTitle => 'Cofre de estrellas';
+
+  @override
+  String chestToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count estrellas para abrirlo',
+      one: 'Falta 1 estrella para abrirlo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chestReady => '¡Lleno! Toca para abrirlo.';
+
+  @override
+  String get streakToday => 'Hoy sigue abierto';
+
+  @override
+  String streakBest(int days) {
+    return 'Mejor: $days';
+  }
+
+  @override
+  String streakSaveTitle(int days) {
+    return 'Salva tu racha de $days días';
+  }
+
+  @override
+  String get streakSaveBody =>
+      'Ayer no jugaste. Hoy todavía puedes recuperarla.';
+
+  @override
+  String get share => 'Compartir';
+
+  @override
+  String shareDaily(String date, String stars, String streak, String link) {
+    return 'Arrows · tablero diario, $date\n$stars\n$streak\n¿Puedes superarlo? $link';
+  }
+
+  @override
+  String shopCoinsHeader(int count) {
+    return 'Monedas · $count';
+  }
+
+  @override
+  String get shopFreeCoins => 'Monedas gratis';
+
+  @override
+  String shopFreeCoinsBody(int coins, int left) {
+    return 'Mira un anuncio corto y gana $coins monedas (quedan $left hoy).';
+  }
+
+  @override
+  String get shopFreeCoinsNone => 'Eso es todo por hoy. Mañana hay más.';
+
+  @override
+  String get shopHintForCoins => 'Una pista por monedas';
+
+  @override
+  String get shopHintForCoinsBody =>
+      'Gana monedas con tableros y misiones, y cámbialas aquí.';
+
+  @override
+  String coinsMissing(int count) {
+    return 'Te faltan $count monedas';
+  }
+
+  @override
+  String themesBuyTitle(String name) {
+    return '¿Desbloquear $name?';
+  }
+
+  @override
+  String get themesBuyBody => 'Será tuyo para siempre.';
+
+  @override
+  String get themesUnlock => 'Desbloquear';
+
+  @override
+  String get settingsReminder => 'Recordatorio diario';
+
+  @override
+  String settingsReminderOn(String time) {
+    return 'A las $time, los días que no hayas jugado';
+  }
+
+  @override
+  String get settingsReminderOff => 'Desactivado';
+
+  @override
+  String get reminderAskTitle => '¿Mantener tu racha?';
+
+  @override
+  String reminderAskBody(String time) {
+    return 'Un aviso al día a las $time, y ninguno si ya jugaste. Puedes quitarlo en Ajustes.';
+  }
+
+  @override
+  String get reminderAskYes => 'Avísame';
+
+  @override
+  String get reminderRefused =>
+      'Las notificaciones de Arrows están desactivadas. Puedes permitirlas en los ajustes del teléfono.';
+
+  @override
+  String reminderStreakTitle(int days) {
+    return 'Tu racha de $days días termina hoy';
+  }
+
+  @override
+  String get reminderStreakBody =>
+      'Completa el tablero de hoy para mantenerla.';
+
+  @override
+  String get reminderBoardTitle => 'El tablero de hoy está listo';
+
+  @override
+  String get reminderBoardBody => '¿Puedes completarlo con los tres corazones?';
+
+  @override
+  String get reminderGiftTitle => 'Tu regalo diario te espera';
+
+  @override
+  String get reminderGiftBody => 'Abre Arrows para recogerlo.';
+
+  @override
+  String get offerTitle => 'Juega sin interrupciones';
+
+  @override
+  String offerBuy(String price) {
+    return 'Quitar anuncios · $price';
+  }
+
+  @override
+  String get levelsMore => 'Se abren más al completar niveles';
+
+  @override
+  String get settingsAboutBody =>
+      'ARROWS es un rompecabezas de orden. Una flecha solo sale si nada le cierra el paso, y bloquea con todo su cuerpo, no solo con la punta. Un toque bloqueado cuesta un corazón, así que mira bien el tablero antes de tocar.';
 }

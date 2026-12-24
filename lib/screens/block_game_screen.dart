@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:arrows_game/l10n/app_localizations.dart';
 
@@ -7,6 +9,7 @@ import '../logic/block_catalog.dart';
 import '../logic/block_puzzle.dart';
 import '../logic/endless_levels.dart';
 import '../logic/game_controller.dart';
+import '../logic/rewards.dart';
 import '../models/block_arrow.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
@@ -17,6 +20,7 @@ import '../widgets/block_backdrop.dart';
 import '../widgets/block_board.dart';
 import '../widgets/celebration.dart';
 import '../widgets/game_chrome.dart';
+import '../widgets/reward_panels.dart';
 
 /// Plays one level of the 3D mode. Hearts, hints, stars, ads and every panel
 /// work as they do on the 2D boards; only the board itself is different.
@@ -43,6 +47,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
 
   /// Blocks sent off one after another without a miss or a long pause.
   int _streak = 0;
+  int _bestStreak = 0;
   final _sinceClear = Stopwatch();
   static const _streakPause = Duration(milliseconds: 2500);
 
@@ -75,7 +80,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
     _hintId = null;
     _hintsUsed = 0;
     _over = false;
-    _streak = 0;
+    _streak = _bestStreak = 0;
     Analytics.instance.track('level_start', _eventProps);
   }
 
@@ -91,6 +96,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
     } else {
       if (_sinceClear.elapsed > _streakPause) _streak = 0;
       _streak++;
+      _bestStreak = math.max(_bestStreak, _streak);
       _sinceClear
         ..reset()
         ..start();
@@ -115,15 +121,30 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
     final stars = _session.lives.clamp(1, PlaySession.maxLives);
     SoundService.instance.play(Sfx.win);
     SoundService.instance.hapticMedium();
+    final navigator = Navigator.of(context);
+    var coins = 0;
     if (widget.customLevel == null) {
-      await AppStore.instance.completeLevel3d(widget.levelId, stars: stars);
+      coins = await AppStore.instance.completeLevel3d(
+        widget.levelId,
+        stars: stars,
+      );
     }
+    await AppStore.instance.recordPlay(
+      PlayResult(
+        stars: stars,
+        pieces: _session.total,
+        bestStreak: _bestStreak,
+        hints: _hintsUsed,
+        is3d: true,
+      ),
+    );
     Analytics.instance.track('level_win', {
       ..._eventProps,
       'stars': stars,
       'mistakes': _session.mistakes,
       'hints': _hintsUsed,
     });
+    final asked = await maybeAskForRating(stars: stars);
     if (!mounted) return;
     final hasNext = widget.customLevel == null;
     // Made while the stars are coming in, so that Next has nothing to wait for.
@@ -136,7 +157,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
         mistakes: _session.mistakes,
         hints: _hintsUsed,
         stars: stars,
-        starRow: WinStars(stars: stars),
+        coins: coins,
         hasNext: hasNext,
         onReplay: () {
           Navigator.pop(context);
@@ -164,7 +185,7 @@ class _BlockGameScreenState extends State<BlockGameScreen> {
         ],
       ),
     );
-    await AdsService.instance.maybeShowInterstitialAfterWin();
+    await afterWin(navigator, askedForRating: asked);
   }
 
   Future<void> _gameOver() async {

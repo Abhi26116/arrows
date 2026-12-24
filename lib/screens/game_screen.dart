@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,16 +9,21 @@ import 'package:arrows_game/l10n/app_localizations.dart';
 import '../data/progress_store.dart';
 import '../logic/game_controller.dart';
 import '../logic/level_generator.dart';
+import '../logic/rewards.dart';
 import '../models/arrow.dart';
 import '../models/level.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
 import '../services/leaderboard_service.dart';
-import '../services/review_service.dart';
+import '../services/reminder_service.dart';
+import '../services/share_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/arrow_glyph.dart';
 import '../widgets/app_chrome.dart';
+import '../widgets/celebration.dart';
 import '../widgets/game_board.dart';
 import '../widgets/game_chrome.dart';
+import '../widgets/reward_panels.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({
@@ -93,6 +99,15 @@ class _GameScreenState extends State<GameScreen> {
   int _hintsUsed = 0;
   bool _showGrid = false;
 
+  /// Arrows sent off one after another without a miss or a long pause.
+  int _streak = 0;
+  int _bestStreak = 0;
+  final _sinceClear = Stopwatch();
+  static const _streakPause = Duration(milliseconds: 2500);
+
+  /// The day a daily board was opened on, which is the day it counts for.
+  final String _day = dayKey(DateTime.now());
+
   LevelData get _level =>
       widget.customLevel ?? LevelCatalog.byId(widget.levelId!);
 
@@ -126,6 +141,7 @@ class _GameScreenState extends State<GameScreen> {
     _won = false;
     _gameOver = false;
     _hintsUsed = 0;
+    _streak = _bestStreak = 0;
     Analytics.instance.track('level_start', _eventProps);
   }
 
@@ -144,6 +160,7 @@ class _GameScreenState extends State<GameScreen> {
       SoundService.instance.hapticHeavy();
       _session.tap(arrowId);
       setState(() {
+        _streak = 0;
         _blockedId = arrowId;
         _blockedNonce++;
       });
@@ -164,7 +181,13 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     final arrow = _session.controller.arrows[arrowId]!.copy();
+    if (_sinceClear.elapsed > _streakPause) _streak = 0;
+    _sinceClear
+      ..reset()
+      ..start();
     setState(() {
+      _streak++;
+      _bestStreak = math.max(_bestStreak, _streak);
       _busy = true;
       _hintId = null;
       _animatingId = arrowId;
@@ -173,7 +196,7 @@ class _GameScreenState extends State<GameScreen> {
     });
 
     _session.tap(arrowId);
-    SoundService.instance.play(Sfx.clear);
+    SoundService.instance.playPop(_streak);
     SoundService.instance.hapticSelection();
   }
 
@@ -190,11 +213,27 @@ class _GameScreenState extends State<GameScreen> {
       final stars = _calcStars();
       SoundService.instance.play(Sfx.win);
       SoundService.instance.hapticMedium();
+      final navigator = Navigator.of(context);
+      var coins = 0;
       if (widget.isDaily) {
-        await AppStore.instance.recordDaily(stars);
+        coins = await AppStore.instance.recordDaily(stars, date: _day);
+        // Tonight's reminder has nothing left to remind of.
+        unawaited(ReminderService.instance.plan());
       } else if (widget.levelId != null) {
-        await AppStore.instance.completeLevel(widget.levelId!, stars: stars);
+        coins = await AppStore.instance.completeLevel(
+          widget.levelId!,
+          stars: stars,
+        );
       }
+      await AppStore.instance.recordPlay(
+        PlayResult(
+          stars: stars,
+          pieces: _session.totalArrows,
+          bestStreak: _bestStreak,
+          hints: _hintsUsed,
+          isDaily: widget.isDaily,
+        ),
+      );
       await LeaderboardService.instance.submitScore();
       Analytics.instance.track(widget.isDaily ? 'daily_win' : 'level_win', {
         ..._eventProps,
@@ -203,24 +242,10 @@ class _GameScreenState extends State<GameScreen> {
         'hints': _hintsUsed,
       });
       if (!mounted) return;
-      // The rating sheet goes up over the win panel, while the player is
-      // looking at their stars — not after they have tapped Next and moved
-      // on, by which time this screen is already being replaced. A win that
-      // asks for a rating skips its interstitial: one interruption is enough.
-      final askReview = await ReviewService.instance.shouldAsk(
-        totalCleared: AppStore.instance.clearedCount,
-        stars: stars,
-      );
-      if (askReview) {
-        Analytics.instance.track('review_asked');
-        Future.delayed(
-          const Duration(milliseconds: 900),
-          ReviewService.instance.request,
-        );
-      }
+      final asked = await maybeAskForRating(stars: stars);
       if (!mounted) return;
-      await _showWin(stars);
-      await AdsService.instance.maybeShowInterstitialAfterWin(skip: askReview);
+      await _showWin(stars, coins);
+      await afterWin(navigator, askedForRating: asked, daily: widget.isDaily);
     } else {
       setState(() {});
     }
@@ -229,7 +254,7 @@ class _GameScreenState extends State<GameScreen> {
   /// One star per heart still beating.
   int _calcStars() => _session.lives.clamp(1, PlaySession.maxLives);
 
-  Future<void> _showWin(int stars) async {
+  Future<void> _showWin(int stars, int coins) async {
     final l = AppLocalizations.of(context);
     final hasNext = !widget.isDaily &&
         widget.levelId != null &&
@@ -238,11 +263,17 @@ class _GameScreenState extends State<GameScreen> {
       context,
       WinPanel(
         title: widget.isDaily ? l.gameDailyClear : l.gameCleared,
-        subtitle: _level.label ?? l.gameLevelLabel(widget.levelId ?? 0),
+        subtitle: widget.isDaily
+            ? l.dailyStreakDays(AppStore.instance.dailyStreak)
+            : _level.label ?? l.gameLevelLabel(widget.levelId ?? 0),
         mistakes: _session.mistakes,
         hints: _hintsUsed,
         stars: stars,
+        coins: coins,
         hasNext: hasNext,
+        onShare: widget.isDaily
+            ? () => ShareService.daily(context, date: _day, stars: stars)
+            : null,
         onReplay: () {
           Navigator.pop(context);
           setState(_load);
@@ -260,6 +291,14 @@ class _GameScreenState extends State<GameScreen> {
             Navigator.pop(context);
           }
         },
+      ),
+      behind: Confetti(
+        colors: [
+          AppColors.arrowLine,
+          AppColors.arrowAccent,
+          AppColors.accent,
+          AppColors.success,
+        ],
       ),
     );
   }
@@ -395,6 +434,7 @@ class _GameScreenState extends State<GameScreen> {
                                 SoundService.instance.hapticSelection();
                                 setState(() {
                                   _hintId = null;
+                                  _streak = 0;
                                   _won = false;
                                 });
                               }
@@ -438,6 +478,13 @@ class _GameScreenState extends State<GameScreen> {
                                   onAnimComplete: _onAnimComplete,
                                 ),
                               ),
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: ComboBadge(
+                              count: _streak,
+                              color: AppColors.accent,
                             ),
                           ),
                           Positioned(

@@ -266,7 +266,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsThemes => 'Temas';
 
   @override
-  String get settingsThemesSub => 'Seis paletas para o tabuleiro';
+  String get settingsThemesSub => 'Dez paletas para o tabuleiro';
 
   @override
   String get settingsPrivacy => 'Opções de privacidade';
@@ -366,8 +366,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shopThemePack => 'Pacote de temas';
 
   @override
-  String get shopThemePackBody =>
-      'Desbloqueie os temas Aurora, Noir e Solar para sempre.';
+  String get shopThemePackBody => 'Desbloqueie todos os temas, para sempre.';
 
   @override
   String get shopBonusHint => 'Dica extra';
@@ -490,4 +489,222 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateLater => 'Depois';
+
+  @override
+  String coinsCount(int count) {
+    return '$count moedas';
+  }
+
+  @override
+  String get collect => 'Pegar';
+
+  @override
+  String get homeMissions => 'Missões de hoje';
+
+  @override
+  String get homeMissionsBonus => 'Conclua as três e ganhe um bônus';
+
+  @override
+  String get homeMissionsDone => 'Tudo pronto. Amanhã tem mais.';
+
+  @override
+  String get homeDailyOpen => 'O tabuleiro de hoje espera';
+
+  @override
+  String get homeDailyDone => 'Concluído hoje';
+
+  @override
+  String missionWins(int count) {
+    return 'Conclua $count tabuleiros';
+  }
+
+  @override
+  String missionPieces(int count) {
+    return 'Tire $count setas ou blocos';
+  }
+
+  @override
+  String missionStreak(int count) {
+    return 'Tire $count seguidas, rápido e sem errar';
+  }
+
+  @override
+  String missionPerfect(int count) {
+    return 'Vença $count tabuleiros com 3 estrelas';
+  }
+
+  @override
+  String missionNoHints(int count) {
+    return 'Vença $count tabuleiros sem dicas';
+  }
+
+  @override
+  String missionBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vença $count níveis 3D',
+      one: 'Vença um nível 3D',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionDaily => 'Conclua o tabuleiro diário de hoje';
+
+  @override
+  String get giftTitle => 'Presente diário';
+
+  @override
+  String giftDay(int day) {
+    return 'Dia $day';
+  }
+
+  @override
+  String get giftBody => 'Um novo por dia. Se faltar um dia, ele espera você.';
+
+  @override
+  String get giftDouble => 'Dobrar';
+
+  @override
+  String get chestTitle => 'Baú de estrelas';
+
+  @override
+  String chestToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count estrelas para abrir',
+      one: 'Falta 1 estrela para abrir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chestReady => 'Cheio! Toque para abrir.';
+
+  @override
+  String get streakToday => 'Hoje ainda está aberto';
+
+  @override
+  String streakBest(int days) {
+    return 'Recorde: $days';
+  }
+
+  @override
+  String streakSaveTitle(int days) {
+    return 'Salve sua sequência de $days dias';
+  }
+
+  @override
+  String get streakSaveBody =>
+      'Você faltou ontem. Hoje ainda dá para recuperar.';
+
+  @override
+  String get share => 'Compartilhar';
+
+  @override
+  String shareDaily(String date, String stars, String streak, String link) {
+    return 'Arrows · tabuleiro diário, $date\n$stars\n$streak\nConsegue superar? $link';
+  }
+
+  @override
+  String shopCoinsHeader(int count) {
+    return 'Moedas · $count';
+  }
+
+  @override
+  String get shopFreeCoins => 'Moedas grátis';
+
+  @override
+  String shopFreeCoinsBody(int coins, int left) {
+    return 'Assista a um anúncio curto e ganhe $coins moedas (restam $left hoje).';
+  }
+
+  @override
+  String get shopFreeCoinsNone => 'Por hoje é só. Amanhã tem mais.';
+
+  @override
+  String get shopHintForCoins => 'Uma dica por moedas';
+
+  @override
+  String get shopHintForCoinsBody =>
+      'Ganhe moedas com tabuleiros e missões e troque aqui.';
+
+  @override
+  String coinsMissing(int count) {
+    return 'Faltam $count moedas';
+  }
+
+  @override
+  String themesBuyTitle(String name) {
+    return 'Desbloquear $name?';
+  }
+
+  @override
+  String get themesBuyBody => 'Será seu para sempre.';
+
+  @override
+  String get themesUnlock => 'Desbloquear';
+
+  @override
+  String get settingsReminder => 'Lembrete diário';
+
+  @override
+  String settingsReminderOn(String time) {
+    return 'Às $time, nos dias em que você não jogou';
+  }
+
+  @override
+  String get settingsReminderOff => 'Desativado';
+
+  @override
+  String get reminderAskTitle => 'Manter sua sequência?';
+
+  @override
+  String reminderAskBody(String time) {
+    return 'Um lembrete por dia às $time, e nenhum se você já jogou. Dá para desligar nos Ajustes.';
+  }
+
+  @override
+  String get reminderAskYes => 'Me lembre';
+
+  @override
+  String get reminderRefused =>
+      'As notificações do Arrows estão desativadas. Você pode permitir nos ajustes do celular.';
+
+  @override
+  String reminderStreakTitle(int days) {
+    return 'Sua sequência de $days dias acaba hoje';
+  }
+
+  @override
+  String get reminderStreakBody => 'Conclua o tabuleiro de hoje para manter.';
+
+  @override
+  String get reminderBoardTitle => 'O tabuleiro de hoje está pronto';
+
+  @override
+  String get reminderBoardBody => 'Consegue concluir com os três corações?';
+
+  @override
+  String get reminderGiftTitle => 'Seu presente diário espera';
+
+  @override
+  String get reminderGiftBody => 'Abra o Arrows para pegar.';
+
+  @override
+  String get offerTitle => 'Jogue sem interrupções';
+
+  @override
+  String offerBuy(String price) {
+    return 'Remover anúncios · $price';
+  }
+
+  @override
+  String get levelsMore => 'Mais se abrem conforme você avança';
+
+  @override
+  String get settingsAboutBody =>
+      'ARROWS é um quebra-cabeça de ordem. Uma seta só sai quando nada está no caminho, e ela bloqueia com o corpo inteiro, não só com a ponta. Um toque bloqueado custa um coração, então olhe bem o tabuleiro antes de tocar.';
 }

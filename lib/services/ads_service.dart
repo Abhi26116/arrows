@@ -6,6 +6,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../config/app_config.dart';
 import '../data/progress_store.dart';
+import '../logic/rewards.dart';
 import 'analytics_service.dart';
 import 'consent_service.dart';
 
@@ -17,9 +18,17 @@ class AdsService {
   Completer<void>? _initialised;
   RewardedAd? _rewarded;
   InterstitialAd? _interstitial;
+  late final _Stock _rewardedStock = _Stock(loadRewarded);
+  late final _Stock _interstitialStock = _Stock(loadInterstitial);
 
-  /// Boards a player clears before the first interstitial: the six tutorial
-  /// boards and two real ones. A first session is for learning the game.
+  /// Whether a rewarded ad can be shown straight away. Buttons that offer one
+  /// listen to this: an ad often arrives a moment after the screen does.
+  ValueListenable<bool> get rewardedAvailable => _rewardedAvailable;
+  final ValueNotifier<bool> _rewardedAvailable = ValueNotifier(false);
+
+  /// Boards a player clears, in either mode, before the first interstitial: as
+  /// many as the six tutorial boards and two real ones. A first session is for
+  /// learning the game.
   static const minClearedForInterstitials = 8;
 
   /// Wins between interstitials.
@@ -127,37 +136,64 @@ class AdsService {
   }
 
   void loadRewarded() {
-    if (!_ready) return;
+    if (!_ready || !_rewardedStock.begin()) return;
+    _rewarded?.dispose();
+    _setRewarded(null);
     RewardedAd.load(
       adUnitId: _rewardedId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewarded = ad,
+        onAdLoaded: (ad) {
+          _rewardedStock.arrived();
+          _setRewarded(ad);
+        },
         onAdFailedToLoad: (error) {
           debugPrint('Rewarded failed: $error');
-          _rewarded = null;
+          _rewardedStock.failed();
         },
       ),
     );
+  }
+
+  void _setRewarded(RewardedAd? ad) {
+    _rewarded = ad;
+    _rewardedAvailable.value = ad != null;
   }
 
   void loadInterstitial() {
     if (!_ready || !AppStore.instance.adsEnabled) return;
+    if (!_interstitialStock.begin()) return;
+    _interstitial?.dispose();
+    _interstitial = null;
     InterstitialAd.load(
       adUnitId: _interstitialId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitial = ad,
+        onAdLoaded: (ad) {
+          _interstitialStock.arrived();
+          // Remove Ads may have been bought while this was on its way.
+          if (AppStore.instance.adsEnabled) {
+            _interstitial = ad;
+          } else {
+            ad.dispose();
+          }
+        },
         onAdFailedToLoad: (error) {
           debugPrint('Interstitial failed: $error');
-          _interstitial = null;
+          _interstitialStock.failed();
         },
       ),
     );
   }
 
-  /// Whether a rewarded ad is loaded and can be shown straight away.
-  bool get rewardedReady => _rewarded != null;
+  /// Fetches whatever is missing or has gone stale. Called when the player
+  /// comes back to the app: retries stop after a while, and an ad loaded before
+  /// lunch no longer counts in the evening.
+  void refresh() {
+    if (!_ready) return;
+    if (_rewarded == null || _rewardedStock.stale) loadRewarded();
+    if (_interstitial == null || _interstitialStock.stale) loadInterstitial();
+  }
 
   Future<bool> showRewardedForHint({String placement = 'hint'}) =>
       _showRewarded(
@@ -167,6 +203,29 @@ class AdsService {
 
   /// Extra heart after running out of lives — same rewarded unit, no payload.
   Future<bool> showRewardedForExtraLife() => _showRewarded('extra_life');
+
+  /// More coins for a win that has just paid [coins]: the ad adds the rest, up
+  /// to [Rewards.winMultiplier] times as much.
+  Future<bool> showRewardedForWin(int coins) => _showRewarded(
+        'win_coins',
+        onReward: () =>
+            AppStore.instance.addCoins(coins * (Rewards.winMultiplier - 1)),
+      );
+
+  /// Coins from the shop, a few times a day.
+  Future<bool> showRewardedForCoins() => _showRewarded(
+        'shop_coins',
+        onReward: AppStore.instance.grantAdCoins,
+      );
+
+  /// Today's gift twice over. The caller hands it out.
+  Future<bool> showRewardedForGift() => _showRewarded('gift');
+
+  /// Puts a streak back together that ended yesterday.
+  Future<bool> showRewardedForStreak() => _showRewarded(
+        'streak',
+        onReward: AppStore.instance.saveStreak,
+      );
 
   /// A day with one premium theme.
   Future<bool> showRewardedForThemeTrial(String themeId) => _showRewarded(
@@ -181,6 +240,7 @@ class AdsService {
   }) async {
     // The SDK starts after consent, so a tap can arrive before it is up.
     await ensureInitialized();
+    if (_rewardedStock.stale) loadRewarded();
     final ad = _rewarded;
     if (ad == null) {
       loadRewarded();
@@ -189,7 +249,7 @@ class AdsService {
     }
     // Hand the ad over now: show() returns long before the ad closes, and a
     // second caller must not be able to show this same one.
-    _rewarded = null;
+    _setRewarded(null);
 
     // show() completes once the ad has been *presented*, not once the viewer
     // is done with it, and the reward arrives later still. Returning at that
@@ -232,24 +292,35 @@ class AdsService {
       'placement': placement,
       'earned': result ? 'yes' : 'no',
     });
+    // Someone who has just sat through an ad by choice is not shown another
+    // one straight after.
+    _lastInterstitial = DateTime.now();
     return result;
   }
 
   /// Called after every win. Shows an interstitial once the player is past
   /// the tutorial, every [winsPerInterstitial] wins, never within
   /// [interstitialGap] of the last one — and never when [skip] is set, which
-  /// the win screen does when it has just asked for a rating.
-  Future<void> maybeShowInterstitialAfterWin({bool skip = false}) async {
-    if (!AppStore.instance.adsEnabled) return;
+  /// the win screen does when it has just asked for a rating. Returns whether
+  /// one was shown.
+  Future<bool> maybeShowInterstitialAfterWin({bool skip = false}) async {
+    if (!AppStore.instance.adsEnabled) return false;
     await AppStore.instance.bumpWinForAds();
-    if (skip) return;
-    if (AppStore.instance.clearedCount < minClearedForInterstitials) return;
-    if (AppStore.instance.winsSinceInterstitial < winsPerInterstitial) return;
-    if (DateTime.now().difference(_lastInterstitial) < interstitialGap) return;
+    if (skip) return false;
+    if (AppStore.instance.clearedAnywhere < minClearedForInterstitials) {
+      return false;
+    }
+    if (AppStore.instance.winsSinceInterstitial < winsPerInterstitial) {
+      return false;
+    }
+    if (DateTime.now().difference(_lastInterstitial) < interstitialGap) {
+      return false;
+    }
+    if (_interstitialStock.stale) loadInterstitial();
     final ad = _interstitial;
     if (ad == null) {
       loadInterstitial();
-      return;
+      return false;
     }
     _interstitial = null;
 
@@ -284,8 +355,10 @@ class AdsService {
     if (shown) {
       _lastInterstitial = DateTime.now();
       await AppStore.instance.resetWinsSinceInterstitial();
+      await AppStore.instance.countInterstitial();
       Analytics.instance.track('interstitial');
     }
+    return shown;
   }
 
   /// Drops the preloaded interstitial once ads are removed. Rewarded ads stay:
@@ -298,5 +371,53 @@ class AdsService {
   void dispose() {
     _rewarded?.dispose();
     _interstitial?.dispose();
+  }
+}
+
+/// Keeps one kind of ad in stock: when to ask for the next one, and when the
+/// one on the shelf is too old to use.
+class _Stock {
+  _Stock(this._load);
+
+  final VoidCallback _load;
+
+  /// Google's ads count for an hour after they are loaded.
+  static const _shelfLife = Duration(minutes: 55);
+
+  /// Seconds between tries when none can be had, as when the phone is offline.
+  /// After the last one it waits for the app to be opened again.
+  static const _waits = [5, 15, 30, 60, 120, 300];
+
+  bool _loading = false;
+  int _fails = 0;
+  DateTime? _since;
+  Timer? _retry;
+
+  bool get stale {
+    final since = _since;
+    return since != null && DateTime.now().difference(since) > _shelfLife;
+  }
+
+  /// Whether to send a request now: only one is ever on its way.
+  bool begin() {
+    if (_loading) return false;
+    _retry?.cancel();
+    _since = null;
+    return _loading = true;
+  }
+
+  void arrived() {
+    _loading = false;
+    _fails = 0;
+    _since = DateTime.now();
+  }
+
+  void failed() {
+    _loading = false;
+    if (_fails >= _waits.length) {
+      _fails = 0;
+      return;
+    }
+    _retry = Timer(Duration(seconds: _waits[_fails++]), _load);
   }
 }

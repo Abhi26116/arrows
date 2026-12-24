@@ -49,9 +49,18 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
   late AnimationController _shakeController;
   late AnimationController _pulseController;
 
+  /// Specks of light where an arrow has just been, and how old they are.
+  late AnimationController _sparkController;
+  List<_Spark> _sparks = const [];
+  final _rng = math.Random();
+
   @override
   void initState() {
     super.initState();
+    _sparkController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 620),
+    );
     _flyController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 320),
@@ -78,6 +87,10 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
         widget.animatingId != oldWidget.animatingId &&
         widget.animPath.length >= 2) {
       _flyController.forward(from: 0);
+      if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+        _sparks = _burst(widget.animArrow);
+        _sparkController.forward(from: 0);
+      }
     }
     if (widget.blockedId != null &&
         widget.blockedNonce != oldWidget.blockedNonce) {
@@ -92,8 +105,32 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
     }
   }
 
+  /// A few specks from every cell [arrow] leaves, drifting the way it went.
+  List<_Spark> _burst(ArrowPiece? arrow) {
+    if (arrow == null) return const [];
+    final color = arrow.accent ? AppColors.arrowAccent : AppColors.arrowLine;
+    final cells = arrow.cells;
+    final each = math.max(3, 16 ~/ cells.length);
+    double spread() => _rng.nextDouble() * 2 - 1;
+    return [
+      for (final (row, col) in cells)
+        for (var i = 0; i < each; i++)
+          _Spark(
+            Offset(col + 0.5 + spread() * 0.3, row + 0.5 + spread() * 0.3),
+            Offset(
+              spread() * 1.1 + arrow.direction.dCol * 1.3,
+              spread() * 1.1 + arrow.direction.dRow * 1.3,
+            ),
+            Color.lerp(color, Colors.white, _rng.nextDouble() * 0.7)!,
+            0.06 + 0.08 * _rng.nextDouble(),
+            0.55 + 0.45 * _rng.nextDouble(),
+          ),
+    ];
+  }
+
   @override
   void dispose() {
+    _sparkController.dispose();
     _flyController.dispose();
     _shakeController.dispose();
     _pulseController.dispose();
@@ -146,6 +183,11 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
               if (hit != null) widget.onTap(hit.id);
             },
             child: CustomPaint(
+              foregroundPainter: _SparkPainter(
+                _sparks,
+                cell,
+                _sparkController,
+              ),
               size: Size(boardW, boardH),
               painter: _BoardPainter(
                 rows: c.rows,
@@ -173,6 +215,52 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
       },
     );
   }
+}
+
+/// Measured in cells, so it stays put when the board changes size.
+class _Spark {
+  const _Spark(this.at, this.drift, this.color, this.size, this.life);
+
+  final Offset at;
+  final Offset drift;
+  final Color color;
+  final double size;
+
+  /// How much of the whole burst it lasts for.
+  final double life;
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.sparks, this.cell, this.time) : super(repaint: time);
+
+  final List<_Spark> sparks;
+  final double cell;
+  final Animation<double> time;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!time.isAnimating) return;
+    final paint = Paint()..blendMode = BlendMode.plus;
+    // Fast at first, then hanging in the air.
+    final gone = Curves.easeOutCubic.transform(time.value);
+    for (final s in sparks) {
+      final left = 1 - time.value / s.life;
+      if (left <= 0) continue;
+      final at = (s.at + s.drift * gone) * cell;
+      final r = s.size * cell * (0.4 + left);
+      canvas
+        ..drawCircle(
+          at,
+          r * 2.1,
+          paint..color = s.color.withValues(alpha: 0.22 * left),
+        )
+        ..drawCircle(at, r, paint..color = s.color.withValues(alpha: left));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) =>
+      old.sparks != sparks || old.cell != cell;
 }
 
 class _BoardPainter extends CustomPainter {

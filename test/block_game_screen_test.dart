@@ -418,7 +418,10 @@ void main() {
       phone(tester, const Size(360, 640));
       await tester.pumpWidget(_app(const HomeScreen(), locale: locale));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('3D'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).nav3d),
+        findsOneWidget,
+      );
 
       phone(tester, const Size(320, 568));
       await tester.pumpWidget(_app(const BlockLevelsScreen(), locale: locale));

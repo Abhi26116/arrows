@@ -263,7 +263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemes => 'Themes';
 
   @override
-  String get settingsThemesSub => 'Six palettes for the board';
+  String get settingsThemesSub => 'Ten palettes for the board';
 
   @override
   String get settingsPrivacy => 'Privacy options';
@@ -363,8 +363,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopThemePack => 'Theme Pack';
 
   @override
-  String get shopThemePackBody =>
-      'Unlock Aurora, Noir, and Solar themes forever.';
+  String get shopThemePackBody => 'Unlock every theme, forever.';
 
   @override
   String get shopBonusHint => 'Bonus Hint';
@@ -378,7 +377,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopWatchAnAd => 'Watch an ad';
 
   @override
-  String get shopNonConsumable => 'Non-consumable';
+  String get shopNonConsumable => 'One-time purchase';
 
   @override
   String get shopOwned => 'Owned';
@@ -487,4 +486,223 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String coinsCount(int count) {
+    return '$count coins';
+  }
+
+  @override
+  String get collect => 'Collect';
+
+  @override
+  String get homeMissions => 'Today\'s missions';
+
+  @override
+  String get homeMissionsBonus => 'Finish all three for a bonus';
+
+  @override
+  String get homeMissionsDone => 'All done. New ones tomorrow.';
+
+  @override
+  String get homeDailyOpen => 'Today\'s board is waiting';
+
+  @override
+  String get homeDailyDone => 'Cleared today';
+
+  @override
+  String missionWins(int count) {
+    return 'Clear $count boards';
+  }
+
+  @override
+  String missionPieces(int count) {
+    return 'Send off $count arrows or blocks';
+  }
+
+  @override
+  String missionStreak(int count) {
+    return 'Clear $count in a row, fast and without a miss';
+  }
+
+  @override
+  String missionPerfect(int count) {
+    return 'Win $count boards with 3 stars';
+  }
+
+  @override
+  String missionNoHints(int count) {
+    return 'Win $count boards without a hint';
+  }
+
+  @override
+  String missionBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Win $count 3D levels',
+      one: 'Win a 3D level',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionDaily => 'Clear today\'s daily board';
+
+  @override
+  String get giftTitle => 'Daily gift';
+
+  @override
+  String giftDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get giftBody =>
+      'A new one every day. Miss a day and it waits for you.';
+
+  @override
+  String get giftDouble => 'Double it';
+
+  @override
+  String get chestTitle => 'Star chest';
+
+  @override
+  String chestToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more stars to open it',
+      one: '1 more star to open it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chestReady => 'Full! Tap to open it.';
+
+  @override
+  String get streakToday => 'Today is still open';
+
+  @override
+  String streakBest(int days) {
+    return 'Best: $days';
+  }
+
+  @override
+  String streakSaveTitle(int days) {
+    return 'Save your $days-day streak';
+  }
+
+  @override
+  String get streakSaveBody =>
+      'You missed yesterday. Today you can still pick it up.';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String shareDaily(String date, String stars, String streak, String link) {
+    return 'Arrows · daily board, $date\n$stars\n$streak\nCan you beat it? $link';
+  }
+
+  @override
+  String shopCoinsHeader(int count) {
+    return 'Coins · $count';
+  }
+
+  @override
+  String get shopFreeCoins => 'Free coins';
+
+  @override
+  String shopFreeCoinsBody(int coins, int left) {
+    return 'Watch a short ad for $coins coins ($left left today).';
+  }
+
+  @override
+  String get shopFreeCoinsNone => 'That was all for today. More tomorrow.';
+
+  @override
+  String get shopHintForCoins => 'A hint for coins';
+
+  @override
+  String get shopHintForCoinsBody =>
+      'Earn coins by clearing boards and missions, then swap them here.';
+
+  @override
+  String coinsMissing(int count) {
+    return '$count more coins to go';
+  }
+
+  @override
+  String themesBuyTitle(String name) {
+    return 'Unlock $name?';
+  }
+
+  @override
+  String get themesBuyBody => 'It is yours for good.';
+
+  @override
+  String get themesUnlock => 'Unlock';
+
+  @override
+  String get settingsReminder => 'Daily reminder';
+
+  @override
+  String settingsReminderOn(String time) {
+    return 'At $time, on days you have not played';
+  }
+
+  @override
+  String get settingsReminderOff => 'Off';
+
+  @override
+  String get reminderAskTitle => 'Keep your streak going?';
+
+  @override
+  String reminderAskBody(String time) {
+    return 'One reminder a day at $time, and none on days you have already played. You can turn it off in Settings.';
+  }
+
+  @override
+  String get reminderAskYes => 'Remind me';
+
+  @override
+  String get reminderRefused =>
+      'Notifications are off for Arrows. You can allow them in your phone\'s settings.';
+
+  @override
+  String reminderStreakTitle(int days) {
+    return 'Your $days-day streak ends tonight';
+  }
+
+  @override
+  String get reminderStreakBody => 'Clear today\'s board to keep it.';
+
+  @override
+  String get reminderBoardTitle => 'Today\'s board is ready';
+
+  @override
+  String get reminderBoardBody => 'Can you clear it with all three hearts?';
+
+  @override
+  String get reminderGiftTitle => 'Your daily gift is waiting';
+
+  @override
+  String get reminderGiftBody => 'Open Arrows to collect it.';
+
+  @override
+  String get offerTitle => 'Play without interruptions';
+
+  @override
+  String offerBuy(String price) {
+    return 'Remove ads · $price';
+  }
+
+  @override
+  String get levelsMore => 'More open up as you clear levels';
+
+  @override
+  String get settingsAboutBody =>
+      'ARROWS is a path-order puzzle. An arrow leaves the board only when nothing stands in its way, and it blocks along its whole body, not just its head. A blocked tap costs a heart, so read the board before you commit.';
 }

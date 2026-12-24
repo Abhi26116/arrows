@@ -1,20 +1,31 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:arrows_game/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart' hide Direction;
 
 import '../audio/sfx.dart';
-import 'package:arrows_game/l10n/app_localizations.dart';
-
+import '../config/app_config.dart';
 import '../data/progress_store.dart';
+import '../logic/block_catalog.dart';
 import '../logic/daily_challenge.dart';
 import '../logic/level_generator.dart';
+import '../models/block_arrow.dart';
+import '../models/direction.dart';
+import '../models/level.dart';
+import '../services/analytics_service.dart';
+import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
+import '../widgets/coin.dart';
+import '../widgets/home_cards.dart';
+import '../widgets/reward_panels.dart';
 import 'block_levels_screen.dart';
 import 'daily_history_screen.dart';
 import 'game_screen.dart';
-import '../services/update_service.dart';
 import 'how_to_play_screen.dart';
 import 'level_select_screen.dart';
 import 'settings_screen.dart';
@@ -29,15 +40,52 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// The boards on show. Making one takes a moment, so they come in after the
+  /// screen is up.
+  LevelData? _next;
+  BlockLevel? _next3d;
+  Timer? _soon;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFirstFrame());
+    _soon = Timer(const Duration(milliseconds: 260), _fetchBoards);
+  }
+
+  @override
+  void dispose() {
+    _soon?.cancel();
+    super.dispose();
+  }
+
+  int get _nextId => AppStore.instance.maxUnlocked.clamp(1, LevelCatalog.count);
+
+  Future<void> _fetchBoards() async {
+    if (!mounted) return;
+    setState(() => _next = LevelCatalog.byId(_nextId));
+    final id = AppStore.instance.maxUnlocked3d;
+    if (_next3d?.id == id) return;
+    await BlockCatalog.prepare(id);
+    if (mounted) setState(() => _next3d = BlockCatalog.byId(id));
   }
 
   Future<void> _onFirstFrame() async {
     await _maybeShowOnboarding();
     if (mounted) await _maybeOfferUpdate();
+    if (mounted) await _maybeShowGift();
+  }
+
+  /// Today's gift opens by itself, once a day, for anyone who has played
+  /// before. Closed without opening it, it waits behind its button.
+  Future<void> _maybeShowGift() async {
+    final store = AppStore.instance;
+    if (AppConfig.screenshotMode || !store.giftReady) return;
+    if (store.clearedAnywhere == 0) return;
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    // Not on top of a board the player has already gone on to.
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+    await showGift(context);
   }
 
   /// The rules, once. There is no language step in front of them: the app
@@ -105,8 +153,41 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _open(Widget page) async {
+    SoundService.instance.play(Sfx.tap);
     await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-    if (mounted) setState(() {});
+    if (mounted) await _fetchBoards();
+  }
+
+  Future<void> _openDaily() => _open(
+        GameScreen(customLevel: DailyChallenge.levelForToday(), isDaily: true),
+      );
+
+  Future<void> _collectMission(int index) async {
+    final store = AppStore.instance;
+    final prize = await store.claimMission(index);
+    if (prize.isEmpty) return;
+    Analytics.instance.track('mission', {
+      'all': store.missions.every((m) => m.claimed) ? 'yes' : 'no',
+    });
+    if (!mounted) return;
+    if (store.missions.every((m) => m.claimed)) {
+      await showPrize(
+        context,
+        AppLocalizations.of(context).homeMissionsDone,
+        prize,
+      );
+    } else {
+      SoundService.instance.play(Sfx.star);
+      SoundService.instance.hapticLight();
+    }
+  }
+
+  Future<void> _openChest() async {
+    final prize = await AppStore.instance.openChest();
+    Analytics.instance.track('chest');
+    if (mounted) {
+      await showPrize(context, AppLocalizations.of(context).chestTitle, prize);
+    }
   }
 
   @override
@@ -117,218 +198,139 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  static const double _gap = 12;
+
   Widget _buildHome(BuildContext context) {
     final l = AppLocalizations.of(context);
     final store = AppStore.instance;
-    final continueLevel = store.maxUnlocked.clamp(1, LevelCatalog.count);
-    final dailyBest = store.dailyBestStars;
+    final id3d = store.maxUnlocked3d;
+    // Missions and the chest mean nothing yet to someone who has not played.
+    final started = store.clearedAnywhere > 0;
+    // The two half cards keep one height, and grow with the player's text size.
+    final half = math.max(
+      156.0,
+      96 + MediaQuery.textScalerOf(context).scale(60),
+    );
+    final cards = <Widget>[
+      const _Title(),
+      PlayCard(
+        id: _nextId,
+        level: _next?.id == _nextId ? _next : null,
+        onPlay: () => _open(GameScreen(levelId: _nextId)),
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: BlocksCard(
+              id: id3d,
+              level: _next3d?.id == id3d ? _next3d : null,
+              height: half,
+              onPlay: () => _open(const BlockLevelsScreen()),
+            ),
+          ),
+          const SizedBox(width: _gap),
+          Expanded(
+            child: DailyCard(
+              height: half,
+              onPlay: _openDaily,
+              onSave: () => offerSaveStreak(context),
+            ),
+          ),
+        ],
+      ),
+      if (started) ...[
+        MissionsCard(onCollect: _collectMission),
+        ChestCard(onOpen: _openChest),
+      ],
+      Row(
+        children: [
+          _Quick(
+            icon: Icons.grid_view_rounded,
+            label: l.navLevels,
+            onTap: () => _open(const LevelSelectScreen()),
+          ),
+          _Quick(
+            icon: Icons.palette_outlined,
+            label: l.navThemes,
+            onTap: () => _open(const ThemesScreen()),
+          ),
+          _Quick(
+            icon: Icons.calendar_month_rounded,
+            label: l.navStreak,
+            onTap: () => _open(const DailyHistoryScreen()),
+          ),
+          _Quick(
+            icon: Icons.help_outline_rounded,
+            label: l.navHowTo,
+            onTap: () => _open(const HowToPlayScreen()),
+          ),
+        ],
+      ),
+    ];
 
     return Scaffold(
       body: AtmosphereBackground(
         child: SafeArea(
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: CoinPill(
+                          coins: store.coins,
+                          onTap: () => _open(const ShopScreen()),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    _GiftButton(
+                      ready: store.giftReady,
+                      tooltip: l.giftTitle,
+                      onTap: () => showGift(context),
+                    ),
+                    const SizedBox(width: 10),
+                    CircleIconButton(
+                      icon: Icons.shopping_bag_outlined,
+                      tooltip: l.tooltipShop,
+                      size: 44,
+                      onTap: () => _open(const ShopScreen()),
+                    ),
+                    const SizedBox(width: 10),
+                    CircleIconButton(
+                      icon: Icons.settings_rounded,
+                      tooltip: l.tooltipSettings,
+                      size: 44,
+                      onTap: () => _open(const SettingsScreen()),
+                    ),
+                  ],
+                ),
+              ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Hero art scales with the space left over, so short
-                      // phones (and the reserved ad slot) never squeeze the
-                      // buttons off the bottom.
-                      final heroHeight =
-                          (constraints.maxHeight * 0.24).clamp(96.0, 175.0);
-                      return Column(
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                    child: ConstrainedBox(
+                      // Room to spare on a tall screen goes between the cards
+                      // and not in a heap at the bottom.
+                      constraints: BoxConstraints(
+                        minHeight: math.max(0, box.maxHeight - 14),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          Row(
-                            children: [
-                              CircleIconButton(
-                                icon: Icons.shopping_bag_outlined,
-                                tooltip: l.tooltipShop,
-                                size: 44,
-                                onTap: () => _open(const ShopScreen()),
-                              ),
-                              const Spacer(),
-                              CircleIconButton(
-                                icon: Icons.settings_rounded,
-                                tooltip: l.tooltipSettings,
-                                size: 44,
-                                onTap: () => _open(const SettingsScreen()),
-                              ),
-                            ],
-                          ),
-                          const Spacer(flex: 1),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'ARROWS',
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                fontFamily: 'DMSans',
-                                fontVariations: const [
-                                  FontVariation('wght', 700)
-                                ],
-                                fontSize: 52,
-                                fontWeight: FontWeight.w700,
-                                height: 1.05,
-                                letterSpacing: 2,
-                                color: AppColors.ink,
-                              ),
+                          for (final (i, card) in cards.indexed)
+                            Padding(
+                              padding: EdgeInsets.only(top: i == 0 ? 0 : _gap),
+                              child: card,
                             ),
-                          ).animate().fadeIn(duration: 500.ms).slideY(
-                              begin: 0.15, end: 0, curve: Curves.easeOutCubic),
-                          const SizedBox(height: 8),
-                          Text(
-                            l.appTagline,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'DMSans',
-                              fontSize: 14,
-                              height: 1.45,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _MiniStat(
-                                icon: Icons.star_rounded,
-                                value: '${store.totalStars}',
-                                label: l.statStars,
-                              ),
-                              const SizedBox(width: 16),
-                              _MiniStat(
-                                icon: Icons.local_fire_department_rounded,
-                                value: '${store.dailyStreak}',
-                                label: l.statStreak,
-                              ),
-                              const SizedBox(width: 16),
-                              _MiniStat(
-                                icon: Icons.flag_rounded,
-                                value: '${store.clearedCount}',
-                                label: l.statCleared,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 26),
-                          MiniBoardArt(height: heroHeight),
-                          const Spacer(flex: 1),
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    SoundService.instance.play(Sfx.tap);
-                                    _open(GameScreen(levelId: continueLevel));
-                                  },
-                                  // Beside the 3D button it has two thirds of
-                                  // the width, which the longer languages do
-                                  // not always fit in on a small phone.
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      continueLevel <= 1 &&
-                                              store.clearedCount == 0
-                                          ? l.actionStart
-                                          : l.actionContinue(continueLevel),
-                                      maxLines: 1,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  onPressed: () {
-                                    SoundService.instance.play(Sfx.tap);
-                                    _open(const BlockLevelsScreen());
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.surfaceHigh,
-                                    foregroundColor: AppColors.ink,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 16),
-                                    side: BorderSide(
-                                        color: AppColors.accent, width: 1.5),
-                                  ),
-                                  icon: Icon(Icons.view_in_ar_rounded,
-                                      size: 20, color: AppColors.accentSoft),
-                                  label: const Text('3D'),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    SoundService.instance.play(Sfx.tap);
-                                    _open(
-                                      GameScreen(
-                                        customLevel:
-                                            DailyChallenge.levelForToday(),
-                                        isDaily: true,
-                                      ),
-                                    );
-                                  },
-                                  style: _outlineStyle(),
-                                  child: dailyBest == null
-                                      ? Text(l.navDaily)
-                                      : Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(l.navDailyBest('$dailyBest')),
-                                            Icon(Icons.star_rounded,
-                                                size: 15,
-                                                color: AppColors.accentSoft),
-                                          ],
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    SoundService.instance.play(Sfx.tap);
-                                    _open(const LevelSelectScreen());
-                                  },
-                                  style: _outlineStyle(),
-                                  child: Text(l.navLevels),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              _Quick(
-                                icon: Icons.palette_outlined,
-                                label: l.navThemes,
-                                onTap: () => _open(const ThemesScreen()),
-                              ),
-                              _Quick(
-                                icon: Icons.history_rounded,
-                                label: l.navStreak,
-                                onTap: () => _open(const DailyHistoryScreen()),
-                              ),
-                              _Quick(
-                                icon: Icons.help_outline_rounded,
-                                label: l.navHowTo,
-                                onTap: () => _open(const HowToPlayScreen()),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
                         ],
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -339,20 +341,149 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
 
-  ButtonStyle _outlineStyle() {
-    return OutlinedButton.styleFrom(
-      foregroundColor: AppColors.ink,
-      side: BorderSide(color: AppColors.surfaceHigh),
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      textStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontVariations: [FontVariation('wght', 700)],
-          fontWeight: FontWeight.w700,
-          fontSize: 14),
-    );
+/// The name of the game, in the two colours of the theme.
+class _Title extends StatelessWidget {
+  const _Title();
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ArrowGlyph(
+              direction: Direction.left,
+              color: AppColors.arrowLine,
+              size: 34,
+              glow: true,
+            ),
+            const SizedBox(width: 14),
+            ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (rect) => LinearGradient(
+                colors: [
+                  AppColors.arrowLine,
+                  AppColors.ink,
+                  AppColors.accentSoft,
+                ],
+              ).createShader(rect),
+              child: Text(
+                'ARROWS',
+                maxLines: 1,
+                softWrap: false,
+                style: boldText(44, AppColors.ink, spacing: 3),
+              ),
+            ),
+            const SizedBox(width: 14),
+            ArrowGlyph(
+              direction: Direction.right,
+              color: AppColors.accent,
+              size: 34,
+              glow: true,
+            ),
+          ],
+        ),
+      ).animate().fadeIn(duration: 450.ms).slideY(
+            begin: 0.2,
+            end: 0,
+            curve: Curves.easeOutCubic,
+          );
+}
+
+/// The gift in the corner. It nods, and wears a dot, while there is one to
+/// open.
+class _GiftButton extends StatefulWidget {
+  const _GiftButton({
+    required this.ready,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final bool ready;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  State<_GiftButton> createState() => _GiftButtonState();
+}
+
+class _GiftButtonState extends State<_GiftButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _nod = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  );
+
+  void _update() {
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.ready && !calm) {
+      if (!_nod.isAnimating) _nod.repeat();
+    } else {
+      _nod
+        ..stop()
+        ..value = 0;
+    }
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _update();
+  }
+
+  @override
+  void didUpdateWidget(_GiftButton old) {
+    super.didUpdateWidget(old);
+    _update();
+  }
+
+  @override
+  void dispose() {
+    _nod.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedBuilder(
+            animation: _nod,
+            builder: (context, child) {
+              // A quick shake, then a long rest.
+              final t = _nod.value / 0.25;
+              final angle =
+                  t >= 1 ? 0.0 : math.sin(t * math.pi * 5) * 0.16 * (1 - t);
+              return Transform.rotate(angle: angle, child: child);
+            },
+            child: CircleIconButton(
+              icon: Icons.redeem_rounded,
+              accent: widget.ready,
+              tooltip: widget.tooltip,
+              size: 44,
+              onTap: widget.onTap,
+            ),
+          ),
+          if (widget.ready)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Container(
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.danger,
+                    border: Border.all(color: AppColors.bgTop, width: 2),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
 }
 
 class _Quick extends StatelessWidget {
@@ -372,23 +503,27 @@ class _Quick extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          color: AppColors.surface.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 4),
               child: Column(
                 children: [
-                  Icon(icon, color: AppColors.ink, size: 22),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.muted,
+                  Icon(icon, color: AppColors.ink, size: 23),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -396,45 +531,6 @@ class _Quick extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: '$value $label',
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: AppColors.accentSoft),
-          const SizedBox(width: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontFamily: 'DMSans',
-              fontVariations: const [FontVariation('wght', 700)],
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink,
-            ),
-          ),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: AppColors.muted),
-          ),
-        ],
       ),
     );
   }

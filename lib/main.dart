@@ -8,8 +8,10 @@ import 'audio/sfx.dart';
 import 'data/progress_store.dart';
 import 'firebase/firebase_bootstrap.dart';
 import 'screens/splash_screen.dart';
+import 'services/ads_service.dart';
 import 'services/analytics_service.dart';
 import 'services/iap_service.dart';
+import 'services/reminder_service.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_controller.dart';
 
@@ -43,7 +45,11 @@ Future<void> main() async {
   // A rewarded theme trial can run out while the app sits in the background;
   // re-check it whenever the player comes back.
   _resumeListener = AppLifecycleListener(
-    onResume: () => ThemeController.instance.load(),
+    onResume: () {
+      ThemeController.instance.load();
+      AdsService.instance.refresh();
+      unawaited(ReminderService.instance.plan());
+    },
   );
   // Deliberately not awaited. init() asks StoreKit whether purchases are
   // available, queries the products and restores past purchases — three
@@ -53,6 +59,7 @@ Future<void> main() async {
   // Shop reads the products when it opens and shows placeholders until they
   // land; nothing else needs them at startup.
   unawaited(IapService.instance.init());
+  unawaited(ReminderService.instance.plan());
 
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle(

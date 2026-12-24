@@ -265,7 +265,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsThemes => 'थीम';
 
   @override
-  String get settingsThemesSub => 'बोर्ड के लिए छह रंग-सेट';
+  String get settingsThemesSub => 'बोर्ड के लिए दस रंग';
 
   @override
   String get settingsPrivacy => 'प्राइवेसी विकल्प';
@@ -365,8 +365,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shopThemePack => 'थीम पैक';
 
   @override
-  String get shopThemePackBody =>
-      'ऑरोरा, नॉयर और सोलर थीम हमेशा के लिए अनलॉक करें।';
+  String get shopThemePackBody => 'हर थीम हमेशा के लिए अनलॉक करें।';
 
   @override
   String get shopBonusHint => 'बोनस संकेत';
@@ -490,4 +489,222 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateLater => 'बाद में';
+
+  @override
+  String coinsCount(int count) {
+    return '$count कॉइन';
+  }
+
+  @override
+  String get collect => 'ले लें';
+
+  @override
+  String get homeMissions => 'आज के मिशन';
+
+  @override
+  String get homeMissionsBonus => 'तीनों पूरे करें, बोनस पाएँ';
+
+  @override
+  String get homeMissionsDone => 'सब पूरे। कल नए मिलेंगे।';
+
+  @override
+  String get homeDailyOpen => 'आज का बोर्ड तैयार है';
+
+  @override
+  String get homeDailyDone => 'आज पूरा हुआ';
+
+  @override
+  String missionWins(int count) {
+    return '$count बोर्ड पूरे करें';
+  }
+
+  @override
+  String missionPieces(int count) {
+    return '$count तीर या ब्लॉक हटाएँ';
+  }
+
+  @override
+  String missionStreak(int count) {
+    return 'बिना चूके $count लगातार और तेज़ी से हटाएँ';
+  }
+
+  @override
+  String missionPerfect(int count) {
+    return '$count बोर्ड 3 सितारों से जीतें';
+  }
+
+  @override
+  String missionNoHints(int count) {
+    return 'बिना संकेत $count बोर्ड जीतें';
+  }
+
+  @override
+  String missionBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 3D लेवल जीतें',
+      one: 'एक 3D लेवल जीतें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionDaily => 'आज का डेली बोर्ड पूरा करें';
+
+  @override
+  String get giftTitle => 'डेली गिफ़्ट';
+
+  @override
+  String giftDay(int day) {
+    return 'दिन $day';
+  }
+
+  @override
+  String get giftBody =>
+      'हर दिन एक नया। कोई दिन छूट जाए तो गिफ़्ट इंतज़ार करेगा।';
+
+  @override
+  String get giftDouble => 'दोगुना करें';
+
+  @override
+  String get chestTitle => 'सितारों का बक्सा';
+
+  @override
+  String chestToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'खोलने के लिए $count सितारे और',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chestReady => 'भर गया! खोलने के लिए टैप करें।';
+
+  @override
+  String get streakToday => 'आज का बोर्ड बाकी है';
+
+  @override
+  String streakBest(int days) {
+    return 'सबसे लंबी: $days';
+  }
+
+  @override
+  String streakSaveTitle(int days) {
+    return 'अपनी $days दिन की स्ट्रीक बचाएँ';
+  }
+
+  @override
+  String get streakSaveBody => 'कल का दिन छूट गया। आज इसे बचाया जा सकता है।';
+
+  @override
+  String get share => 'शेयर करें';
+
+  @override
+  String shareDaily(String date, String stars, String streak, String link) {
+    return 'Arrows · डेली बोर्ड, $date\n$stars\n$streak\nइससे बेहतर कर सकते हैं? $link';
+  }
+
+  @override
+  String shopCoinsHeader(int count) {
+    return 'कॉइन · $count';
+  }
+
+  @override
+  String get shopFreeCoins => 'मुफ़्त कॉइन';
+
+  @override
+  String shopFreeCoinsBody(int coins, int left) {
+    return 'छोटा विज्ञापन देखें, $coins कॉइन पाएँ (आज $left बाकी)।';
+  }
+
+  @override
+  String get shopFreeCoinsNone => 'आज के लिए इतना ही। कल फिर मिलेंगे।';
+
+  @override
+  String get shopHintForCoins => 'कॉइन से संकेत';
+
+  @override
+  String get shopHintForCoinsBody =>
+      'बोर्ड और मिशन पूरे करके कॉइन कमाएँ और यहाँ बदलें।';
+
+  @override
+  String coinsMissing(int count) {
+    return '$count कॉइन और चाहिए';
+  }
+
+  @override
+  String themesBuyTitle(String name) {
+    return '$name अनलॉक करें?';
+  }
+
+  @override
+  String get themesBuyBody => 'यह हमेशा के लिए आपकी हो जाएगी।';
+
+  @override
+  String get themesUnlock => 'अनलॉक करें';
+
+  @override
+  String get settingsReminder => 'रोज़ का रिमाइंडर';
+
+  @override
+  String settingsReminderOn(String time) {
+    return '$time बजे, जिस दिन आपने खेला न हो';
+  }
+
+  @override
+  String get settingsReminderOff => 'बंद';
+
+  @override
+  String get reminderAskTitle => 'स्ट्रीक बनाए रखें?';
+
+  @override
+  String reminderAskBody(String time) {
+    return 'दिन में एक रिमाइंडर, $time बजे। जिस दिन खेल लिया, उस दिन नहीं। सेटिंग में बंद कर सकते हैं।';
+  }
+
+  @override
+  String get reminderAskYes => 'याद दिलाएँ';
+
+  @override
+  String get reminderRefused =>
+      'Arrows के नोटिफ़िकेशन बंद हैं। इन्हें फ़ोन की सेटिंग में चालू कर सकते हैं।';
+
+  @override
+  String reminderStreakTitle(int days) {
+    return 'आपकी $days दिन की स्ट्रीक आज खत्म हो जाएगी';
+  }
+
+  @override
+  String get reminderStreakBody => 'इसे बचाने के लिए आज का बोर्ड पूरा करें।';
+
+  @override
+  String get reminderBoardTitle => 'आज का बोर्ड तैयार है';
+
+  @override
+  String get reminderBoardBody =>
+      'क्या आप इसे तीनों दिल बचाकर पूरा कर सकते हैं?';
+
+  @override
+  String get reminderGiftTitle => 'आपका डेली गिफ़्ट इंतज़ार कर रहा है';
+
+  @override
+  String get reminderGiftBody => 'लेने के लिए Arrows खोलें।';
+
+  @override
+  String get offerTitle => 'बिना रुकावट खेलें';
+
+  @override
+  String offerBuy(String price) {
+    return 'विज्ञापन हटाएँ · $price';
+  }
+
+  @override
+  String get levelsMore => 'लेवल पूरे करते जाएँ, नए खुलते जाएँगे';
+
+  @override
+  String get settingsAboutBody =>
+      'ARROWS सही क्रम की पहेली है। तीर तभी निकलता है जब उसके रास्ते में कुछ न हो, और वह सिर्फ़ नोक से नहीं, पूरे शरीर से रास्ता रोकता है। रुके हुए तीर पर टैप करने से एक दिल जाता है, इसलिए पहले बोर्ड को ध्यान से देखें।';
 }

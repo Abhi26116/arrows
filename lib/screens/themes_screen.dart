@@ -7,12 +7,14 @@ import '../data/progress_store.dart';
 import '../models/direction.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
+import '../logic/rewards.dart';
 import '../services/iap_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/game_themes.dart';
 import '../theme/theme_controller.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
+import '../widgets/coin.dart';
 import 'shop_screen.dart';
 
 class ThemesScreen extends StatefulWidget {
@@ -90,15 +92,19 @@ class _ThemesScreenState extends State<ThemesScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: Text(pack == null
-                    ? l.themesUnlockInShop
-                    : l.themesUnlockAll(pack.price)),
+                child: Text(
+                  pack == null
+                      ? l.themesUnlockInShop
+                      : l.themesUnlockAll(pack.price),
+                ),
               ),
               const SizedBox(height: 4),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(l.hintOutLater,
-                    style: TextStyle(color: AppColors.muted)),
+                child: Text(
+                  l.hintOutLater,
+                  style: TextStyle(color: AppColors.muted),
+                ),
               ),
             ],
           ),
@@ -109,16 +115,70 @@ class _ThemesScreenState extends State<ThemesScreen> {
     if (choice == 'shop') return _openShop();
     if (choice != 'ad') return;
 
-    final earned =
-        await AdsService.instance.showRewardedForThemeTrial(theme.id);
+    final earned = await AdsService.instance.showRewardedForThemeTrial(
+      theme.id,
+    );
     if (!mounted) return;
     if (!earned) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.shopAdNotReady)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.shopAdNotReady)));
       return;
     }
     Analytics.instance.track('theme_trial', {'theme': theme.id});
+    await ThemeController.instance.setTheme(theme.id);
+    if (mounted) setState(() {});
+  }
+
+  /// A theme with a price in coins: paid for once and kept.
+  Future<void> _offerForCoins(GameTheme theme) async {
+    final l = AppLocalizations.of(context);
+    final store = AppStore.instance;
+    final missing = theme.price - store.coins;
+    if (missing > 0) {
+      SoundService.instance.play(Sfx.blocked);
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l.coinsMissing(missing))));
+      return;
+    }
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          l.themesBuyTitle(theme.name),
+          style: boldText(20, AppColors.ink),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PrizeRow(Prize(coins: theme.price), size: 26),
+            const SizedBox(height: 10),
+            Text(l.themesBuyBody, style: TextStyle(color: AppColors.muted)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              l.hintOutLater,
+              style: TextStyle(color: AppColors.muted),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.themesUnlock),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !await store.buyTheme(theme.id, theme.price)) return;
+    Analytics.instance.track('coins_spent', {'on': 'theme_${theme.id}'});
+    SoundService.instance.play(Sfx.win);
+    SoundService.instance.hapticMedium();
     await ThemeController.instance.setTheme(theme.id);
     if (mounted) setState(() {});
   }
@@ -135,7 +195,10 @@ class _ThemesScreenState extends State<ThemesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppHeader(title: AppLocalizations.of(context).themesTitle),
+              AppHeader(
+                title: l.themesTitle,
+                trailing: CoinPill(coins: AppStore.instance.coins),
+              ),
               if (!owned)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -146,8 +209,9 @@ class _ThemesScreenState extends State<ThemesScreen> {
                         SoundService.instance.play(Sfx.tap);
                         _openShop();
                       },
-                      child:
-                          Text(AppLocalizations.of(context).themesUnlockInShop),
+                      child: Text(
+                        AppLocalizations.of(context).themesUnlockInShop,
+                      ),
                     ),
                   ),
                 ),
@@ -158,24 +222,24 @@ class _ThemesScreenState extends State<ThemesScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, i) {
                     final theme = GameThemes.all[i];
-                    final locked =
-                        !ThemeController.instance.canUse(theme);
+                    final locked = !ThemeController.instance.canUse(theme);
                     final trialUntil = theme.premium && !owned
                         ? AppStore.instance.themeTrialUntil(theme.id)
                         : null;
                     final trialHours = trialUntil == null || locked
                         ? null
-                        : (trialUntil.difference(DateTime.now()).inMinutes /
-                                60)
-                            .ceil()
-                            .clamp(1, 24);
+                        : (trialUntil.difference(DateTime.now()).inMinutes / 60)
+                              .ceil()
+                              .clamp(1, 24);
                     final selected = theme.id == active;
                     return InkWell(
                       borderRadius: BorderRadius.circular(18),
                       onTap: locked
                           ? () {
                               SoundService.instance.play(Sfx.tap);
-                              _offerTrial(theme);
+                              theme.price > 0
+                                  ? _offerForCoins(theme)
+                                  : _offerTrial(theme);
                             }
                           : () async {
                               SoundService.instance.play(Sfx.tap);
@@ -187,7 +251,10 @@ class _ThemesScreenState extends State<ThemesScreen> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
                           gradient: LinearGradient(
-                            colors: [theme.bgTop, theme.bgBottom],
+                            colors: [
+                              Color.lerp(theme.surface, theme.arrowLine, 0.24)!,
+                              Color.lerp(theme.surface, theme.accent, 0.14)!,
+                            ],
                           ),
                           border: Border.all(
                             color: selected ? theme.accent : theme.surfaceHigh,
@@ -196,6 +263,10 @@ class _ThemesScreenState extends State<ThemesScreen> {
                         ),
                         child: Row(
                           children: [
+                            // Shows what the board and the blocks actually
+                            // look like in this theme.
+                            _Swatch(theme),
+                            const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,7 +276,7 @@ class _ThemesScreenState extends State<ThemesScreen> {
                                     style: TextStyle(
                                       fontFamily: 'DMSans',
                                       fontVariations: const [
-                                        FontVariation('wght', 700)
+                                        FontVariation('wght', 700),
                                       ],
                                       fontWeight: FontWeight.w700,
                                       fontSize: 18,
@@ -213,47 +284,27 @@ class _ThemesScreenState extends State<ThemesScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    locked
-                                        ? l.themesLocked
-                                        : trialHours != null
-                                            ? l.themesTrialLeft(trialHours)
-                                            : selected
-                                                ? l.themesActive
-                                                : theme.premium
-                                                    ? l.themesPremium
-                                                    : l.themesFree,
-                                    style: TextStyle(
-                                      color: theme.muted,
-                                      fontSize: 12,
+                                  if (locked && theme.price > 0)
+                                    PrizeRow(
+                                      Prize(coins: theme.price),
+                                      size: 17,
+                                    )
+                                  else
+                                    Text(
+                                      locked
+                                          ? l.themesLocked
+                                          : trialHours != null
+                                          ? l.themesTrialLeft(trialHours)
+                                          : selected
+                                          ? l.themesActive
+                                          : theme.premium
+                                          ? l.themesPremium
+                                          : l.themesFree,
+                                      style: TextStyle(
+                                        color: theme.muted,
+                                        fontSize: 12,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            // Preview shows what the board actually looks
-                            // like in this theme, not the old dot palette.
-                            Container(
-                              width: 66,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color: theme.bgTop,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: theme.surfaceHigh),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  ArrowGlyph(
-                                    direction: Direction.right,
-                                    color: theme.arrowLine,
-                                    size: 24,
-                                  ),
-                                  ArrowGlyph(
-                                    direction: Direction.left,
-                                    color: theme.arrowLine.withOpacity(0.7),
-                                    size: 18,
-                                  ),
                                 ],
                               ),
                             ),
@@ -262,8 +313,8 @@ class _ThemesScreenState extends State<ThemesScreen> {
                               locked
                                   ? Icons.lock_rounded
                                   : selected
-                                      ? Icons.check_circle_rounded
-                                      : Icons.circle_outlined,
+                                  ? Icons.check_circle_rounded
+                                  : Icons.circle_outlined,
                               color: theme.accentSoft,
                             ),
                           ],
@@ -279,4 +330,57 @@ class _ThemesScreenState extends State<ThemesScreen> {
       ),
     );
   }
+}
+
+/// A few arrows and three cubes in the colours of [theme].
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.theme);
+
+  final GameTheme theme;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 92,
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+    decoration: BoxDecoration(
+      color: theme.bgTop,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: theme.surfaceHigh),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            ArrowGlyph(
+              direction: Direction.right,
+              color: theme.arrowLine,
+              size: 20,
+            ),
+            ArrowGlyph(
+              direction: Direction.left,
+              color: theme.accent,
+              size: 20,
+            ),
+          ],
+        ),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var axis = 0; axis < 3; axis++)
+              Container(
+                width: 24,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: theme.blockColor(axis),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
 }

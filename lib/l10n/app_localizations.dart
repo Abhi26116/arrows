@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemesSub.
   ///
   /// In en, this message translates to:
-  /// **'Six palettes for the board'**
+  /// **'Ten palettes for the board'**
   String get settingsThemesSub;
 
   /// No description provided for @settingsPrivacy.
@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopThemePackBody.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Aurora, Noir, and Solar themes forever.'**
+  /// **'Unlock every theme, forever.'**
   String get shopThemePackBody;
 
   /// No description provided for @shopBonusHint.
@@ -773,7 +773,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopNonConsumable.
   ///
   /// In en, this message translates to:
-  /// **'Non-consumable'**
+  /// **'One-time purchase'**
   String get shopNonConsumable;
 
   /// No description provided for @shopOwned.
@@ -949,6 +949,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get updateLater;
+
+  /// No description provided for @coinsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coins'**
+  String coinsCount(int count);
+
+  /// No description provided for @collect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get collect;
+
+  /// No description provided for @homeMissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s missions'**
+  String get homeMissions;
+
+  /// No description provided for @homeMissionsBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish all three for a bonus'**
+  String get homeMissionsBonus;
+
+  /// No description provided for @homeMissionsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done. New ones tomorrow.'**
+  String get homeMissionsDone;
+
+  /// No description provided for @homeDailyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s board is waiting'**
+  String get homeDailyOpen;
+
+  /// No description provided for @homeDailyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared today'**
+  String get homeDailyDone;
+
+  /// No description provided for @missionWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {count} boards'**
+  String missionWins(int count);
+
+  /// No description provided for @missionPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Send off {count} arrows or blocks'**
+  String missionPieces(int count);
+
+  /// No description provided for @missionStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {count} in a row, fast and without a miss'**
+  String missionStreak(int count);
+
+  /// No description provided for @missionPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Win {count} boards with 3 stars'**
+  String missionPerfect(int count);
+
+  /// No description provided for @missionNoHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Win {count} boards without a hint'**
+  String missionNoHints(int count);
+
+  /// No description provided for @missionBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Win a 3D level} other{Win {count} 3D levels}}'**
+  String missionBlocks(int count);
+
+  /// No description provided for @missionDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear today\'s daily board'**
+  String get missionDaily;
+
+  /// No description provided for @giftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily gift'**
+  String get giftTitle;
+
+  /// No description provided for @giftDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String giftDay(int day);
+
+  /// No description provided for @giftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new one every day. Miss a day and it waits for you.'**
+  String get giftBody;
+
+  /// No description provided for @giftDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double it'**
+  String get giftDouble;
+
+  /// No description provided for @chestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Star chest'**
+  String get chestTitle;
+
+  /// No description provided for @chestToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more star to open it} other{{count} more stars to open it}}'**
+  String chestToGo(int count);
+
+  /// No description provided for @chestReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Full! Tap to open it.'**
+  String get chestReady;
+
+  /// No description provided for @streakToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is still open'**
+  String get streakToday;
+
+  /// No description provided for @streakBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {days}'**
+  String streakBest(int days);
+
+  /// No description provided for @streakSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your {days}-day streak'**
+  String streakSaveTitle(int days);
+
+  /// No description provided for @streakSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed yesterday. Today you can still pick it up.'**
+  String get streakSaveBody;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows · daily board, {date}\n{stars}\n{streak}\nCan you beat it? {link}'**
+  String shareDaily(String date, String stars, String streak, String link);
+
+  /// No description provided for @shopCoinsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins · {count}'**
+  String shopCoinsHeader(int count);
+
+  /// No description provided for @shopFreeCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Free coins'**
+  String get shopFreeCoins;
+
+  /// No description provided for @shopFreeCoinsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad for {coins} coins ({left} left today).'**
+  String shopFreeCoinsBody(int coins, int left);
+
+  /// No description provided for @shopFreeCoinsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'That was all for today. More tomorrow.'**
+  String get shopFreeCoinsNone;
+
+  /// No description provided for @shopHintForCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'A hint for coins'**
+  String get shopHintForCoins;
+
+  /// No description provided for @shopHintForCoinsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn coins by clearing boards and missions, then swap them here.'**
+  String get shopHintForCoinsBody;
+
+  /// No description provided for @coinsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more coins to go'**
+  String coinsMissing(int count);
+
+  /// No description provided for @themesBuyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name}?'**
+  String themesBuyTitle(String name);
+
+  /// No description provided for @themesBuyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is yours for good.'**
+  String get themesBuyBody;
+
+  /// No description provided for @themesUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get themesUnlock;
+
+  /// No description provided for @settingsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get settingsReminder;
+
+  /// No description provided for @settingsReminderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}, on days you have not played'**
+  String settingsReminderOn(String time);
+
+  /// No description provided for @settingsReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsReminderOff;
+
+  /// No description provided for @reminderAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your streak going?'**
+  String get reminderAskTitle;
+
+  /// No description provided for @reminderAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One reminder a day at {time}, and none on days you have already played. You can turn it off in Settings.'**
+  String reminderAskBody(String time);
+
+  /// No description provided for @reminderAskYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderAskYes;
+
+  /// No description provided for @reminderRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Arrows. You can allow them in your phone\'s settings.'**
+  String get reminderRefused;
+
+  /// No description provided for @reminderStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {days}-day streak ends tonight'**
+  String reminderStreakTitle(int days);
+
+  /// No description provided for @reminderStreakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear today\'s board to keep it.'**
+  String get reminderStreakBody;
+
+  /// No description provided for @reminderBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s board is ready'**
+  String get reminderBoardTitle;
+
+  /// No description provided for @reminderBoardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you clear it with all three hearts?'**
+  String get reminderBoardBody;
+
+  /// No description provided for @reminderGiftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily gift is waiting'**
+  String get reminderGiftTitle;
+
+  /// No description provided for @reminderGiftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Arrows to collect it.'**
+  String get reminderGiftBody;
+
+  /// No description provided for @offerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play without interruptions'**
+  String get offerTitle;
+
+  /// No description provided for @offerBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads · {price}'**
+  String offerBuy(String price);
+
+  /// No description provided for @levelsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More open up as you clear levels'**
+  String get levelsMore;
+
+  /// No description provided for @settingsAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'ARROWS is a path-order puzzle. An arrow leaves the board only when nothing stands in its way, and it blocks along its whole body, not just its head. A blocked tap costs a heart, so read the board before you commit.'**
+  String get settingsAboutBody;
 }
 
 class _AppLocalizationsDelegate

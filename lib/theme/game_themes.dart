@@ -5,6 +5,7 @@ class GameTheme {
     required this.id,
     required this.name,
     required this.premium,
+    this.price = 0,
     required this.bgTop,
     required this.bgMid,
     required this.bgBottom,
@@ -26,6 +27,9 @@ class GameTheme {
   final String id;
   final String name;
   final bool premium;
+
+  /// What it costs in coins, for the themes that are earned by playing.
+  final int price;
   final Color bgTop;
   final Color bgMid;
   final Color bgBottom;
@@ -243,7 +247,139 @@ class GameThemes {
     lineAccent: Color(0xFFFFFFFF),
   );
 
-  static const all = [ocean, midnight, ember, aurora, noir, solar];
+  // Bought with coins, cheapest first: a week or so of play each.
+  static const jungle = GameTheme(
+    id: 'jungle',
+    name: 'Jungle',
+    premium: false,
+    price: 1200,
+    bgTop: Color(0xFF000000),
+    bgMid: Color(0xFF030A05),
+    bgBottom: Color(0xFF000000),
+    surface: Color(0xFF0C1A10),
+    surfaceHigh: Color(0xFF17301D),
+    ink: Color(0xFFEEFBEF),
+    muted: Color(0xFF86AB8D),
+    accent: Color(0xFFFF6BD0),
+    accentSoft: Color(0xFFFF9BE0),
+    success: Color(0xFF7CF08A),
+    danger: Color(0xFFFF5470),
+    gridLine: Color(0xFF1B3822),
+    arrowPalette: [
+      Color(0xFF6BF178),
+      Color(0xFFFFD166),
+      Color(0xFF5CD6FF),
+      Color(0xFFB8F26B),
+      Color(0xFFFF9F6B),
+      Color(0xFFC9A7FF),
+    ],
+    blockTones: (0, 1, 2),
+    line: Color(0xFF6BF178),
+    lineAccent: Color(0xFFFFFFFF),
+  );
+
+  static const electric = GameTheme(
+    id: 'electric',
+    name: 'Electric',
+    premium: false,
+    price: 2000,
+    bgTop: Color(0xFF000000),
+    bgMid: Color(0xFF03060D),
+    bgBottom: Color(0xFF000000),
+    surface: Color(0xFF0C1424),
+    surfaceHigh: Color(0xFF182644),
+    ink: Color(0xFFEAF1FF),
+    muted: Color(0xFF8398BE),
+    accent: Color(0xFFFFD93D),
+    accentSoft: Color(0xFFFFE680),
+    success: Color(0xFF4DE8B0),
+    danger: Color(0xFFFF5277),
+    gridLine: Color(0xFF1C2E52),
+    arrowPalette: [
+      Color(0xFF4D9DFF),
+      Color(0xFFFF7AC6),
+      Color(0xFF6BF0D8),
+      Color(0xFF8FB8FF),
+      Color(0xFFFF9A5C),
+      Color(0xFFB79CFF),
+    ],
+    blockTones: (0, 1, 2),
+    line: Color(0xFF4D9DFF),
+    lineAccent: Color(0xFFFFFFFF),
+  );
+
+  static const candy = GameTheme(
+    id: 'candy',
+    name: 'Candy',
+    premium: false,
+    price: 3000,
+    bgTop: Color(0xFF000000),
+    bgMid: Color(0xFF0B040A),
+    bgBottom: Color(0xFF000000),
+    surface: Color(0xFF1E0E1C),
+    surfaceHigh: Color(0xFF351A32),
+    ink: Color(0xFFFFF0FB),
+    muted: Color(0xFFBA8FB2),
+    accent: Color(0xFF3DF2C4),
+    accentSoft: Color(0xFF85F8DC),
+    success: Color(0xFF8CF29A),
+    danger: Color(0xFFFF4F5E),
+    gridLine: Color(0xFF3D1F39),
+    arrowPalette: [
+      Color(0xFFFF6BDB),
+      Color(0xFFFFC24D),
+      Color(0xFF8C9BFF),
+      Color(0xFFFF9FE8),
+      Color(0xFFFFF07A),
+      Color(0xFFC58CFF),
+    ],
+    blockTones: (0, 1, 2),
+    line: Color(0xFFFF6BDB),
+    lineAccent: Color(0xFFFFFFFF),
+  );
+
+  static const arctic = GameTheme(
+    id: 'arctic',
+    name: 'Arctic',
+    premium: false,
+    price: 4500,
+    bgTop: Color(0xFF000000),
+    bgMid: Color(0xFF04080B),
+    bgBottom: Color(0xFF000000),
+    surface: Color(0xFF101A21),
+    surfaceHigh: Color(0xFF1E2F3A),
+    ink: Color(0xFFF2FAFF),
+    muted: Color(0xFF93AAB8),
+    accent: Color(0xFFFF7F50),
+    accentSoft: Color(0xFFFFA683),
+    success: Color(0xFF67E8B5),
+    danger: Color(0xFFFF4D6D),
+    gridLine: Color(0xFF243844),
+    arrowPalette: [
+      Color(0xFFBFEAFF),
+      Color(0xFF6FA8FF),
+      Color(0xFFF7B8D8),
+      Color(0xFFDDF4FF),
+      Color(0xFF8FF0E0),
+      Color(0xFFC7C4FF),
+    ],
+    blockTones: (0, 1, 2),
+    line: Color(0xFFBFEAFF),
+    lineAccent: Color(0xFFFFFFFF),
+  );
+
+  static const all = [
+    ocean,
+    midnight,
+    ember,
+    jungle,
+    electric,
+    candy,
+    arctic,
+    aurora,
+    noir,
+    solar,
+  ];
 
   static GameTheme byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => ocean);

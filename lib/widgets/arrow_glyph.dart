@@ -479,36 +479,26 @@ class AtmosphereBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.bgTop,
-            AppColors.bgMid,
-            AppColors.bgBottom,
-          ],
-        ),
-      ),
+    return DecoratedBox(
+      decoration: BoxDecoration(color: AppColors.bgTop),
       child: Stack(
         children: [
-          Positioned(
-            top: -80,
-            right: -60,
-            child: _Blob(color: AppColors.accent.withOpacity(0.14), size: 220),
-          ),
-          Positioned(
-            bottom: 40,
-            left: -70,
-            child: _Blob(
-              color: AppColors.arrowLine.withOpacity(0.12),
-              size: 260,
+          // Painted once and kept: nothing in it moves.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _AtmospherePainter(
+                    AppColors.accent,
+                    AppColors.arrowLine,
+                  ),
+                ),
+              ),
             ),
           ),
-          // The gradient and blobs stay full-bleed; only what sits on top is
-          // held to a readable width, which is what keeps these phone layouts
-          // from stretching across an iPad.
+          // The lights stay full-bleed; only what sits on top is held to a
+          // readable width, which is what keeps these phone layouts from
+          // stretching across an iPad.
           Positioned.fill(child: ContentBounds(child: child)),
         ],
       ),
@@ -516,25 +506,77 @@ class AtmosphereBackground extends StatelessWidget {
   }
 }
 
-class _Blob extends StatelessWidget {
-  const _Blob({required this.color, required this.size});
+/// Two lights in the colours of the theme, and arrows drifting off into the
+/// dark behind them.
+class _AtmospherePainter extends CustomPainter {
+  _AtmospherePainter(this.accent, this.line);
 
-  final Color color;
-  final double size;
+  final Color accent;
+  final Color line;
+
+  /// Where the arrows are, as a share of the screen: across, down, size, which
+  /// way they point in quarter turns, and how clear they are.
+  static const _arrows = <(double, double, double, int, double)>[
+    (0.08, 0.16, 34, 3, 0.10),
+    (0.90, 0.10, 46, 0, 0.09),
+    (0.83, 0.34, 28, 1, 0.07),
+    (0.04, 0.46, 52, 0, 0.06),
+    (0.95, 0.58, 40, 3, 0.08),
+    (0.14, 0.72, 30, 2, 0.08),
+    (0.70, 0.80, 56, 0, 0.05),
+    (0.34, 0.93, 38, 3, 0.07),
+    (0.50, 0.05, 26, 2, 0.06),
+  ];
 
   @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [color, color.withOpacity(0)]),
-        ),
-      ),
-    );
+  void paint(Canvas canvas, Size size) {
+    void light(Alignment at, double radius, Color color, double strength) {
+      final center = at.alongSize(size);
+      final r = size.longestSide * radius;
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: strength),
+              color.withValues(alpha: strength * 0.35),
+              color.withValues(alpha: 0),
+            ],
+            stops: const [0, 0.45, 1],
+          ).createShader(Rect.fromCircle(center: center, radius: r)),
+      );
+    }
+
+    light(const Alignment(0.9, -1.1), 0.62, accent, 0.34);
+    light(const Alignment(-1.1, 0.75), 0.58, line, 0.20);
+
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final (i, (x, y, s, turn, strength)) in _arrows.indexed) {
+      canvas
+        ..save()
+        ..translate(size.width * x, size.height * y)
+        ..rotate(turn * math.pi / 2);
+      canvas.drawPath(
+        Path()
+          ..moveTo(-s, 0)
+          ..lineTo(s, 0)
+          ..moveTo(s * 0.5, -s * 0.5)
+          ..lineTo(s, 0)
+          ..lineTo(s * 0.5, s * 0.5),
+        stroke
+          ..strokeWidth = s * 0.17
+          ..color = (i.isEven ? line : accent).withValues(alpha: strength),
+      );
+      canvas.restore();
+    }
   }
+
+  @override
+  bool shouldRepaint(_AtmospherePainter old) =>
+      old.accent != accent || old.line != line;
 }
 
 /// Draws an icon glyph with the same bloom the arrows get, so a penned animal
