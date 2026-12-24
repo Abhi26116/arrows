@@ -14,11 +14,13 @@
 //     the sub-line carries nothing the headline needs;
 //   * the dead space under a board is worth nothing, so the captures are
 //     measured and windowed to what is actually drawn;
-//   * every panel is one phone, at one size, in one place, so the six read as
-//     a set rather than as six unrelated pictures;
-//   * six near-black panels on one near-black gradient read as one grey smear
-//     in a search result, so each panel takes its colour from a different one
-//     of the game's own palettes.
+//   * every panel is one phone, at one size, in one place, so the eight read
+//     as a set rather than as eight unrelated pictures;
+//   * eight near-black panels on one near-black gradient read as one grey
+//     smear in a search result, so each panel takes its colour from a
+//     different one of the game's own palettes.
+//
+// Eight is also the most Google Play takes; the App Store takes ten.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -36,8 +38,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _materialFonts =
-    '/Users/mac/development/flutter/bin/cache/artifacts/material_fonts';
+import 'store_fonts.dart';
 
 /// Same sizes the raw captures use, so these drop straight into the store.
 /// App Store Connect rejects the old 1290x2796 iPhone size outright.
@@ -55,8 +56,8 @@ enum _Art {
   /// The blocking rule, drawn rather than described, in the same phone.
   rule,
 
-  /// One board under three palettes, cut into bands of the same phone.
-  triptych,
+  /// One board under several palettes, cut into bands of the same phone.
+  themes,
 }
 
 typedef _Panel = ({
@@ -74,67 +75,83 @@ typedef _Panel = ({
 final _panels = <_Panel>[
   (
     art: _Art.device,
-    source: '01_hard_board',
+    source: '01_blocks',
+    hue: const Color(0xFF35C4F0),
+    headline: 'Take the cube\napart',
+    sub: 'Turn it around, find the arrow that\nis free to go, and send it flying.',
+  ),
+  (
+    art: _Art.device,
+    source: '02_hard_board',
     hue: GameThemes.midnight.arrowLine,
     headline: 'Tap the arrow\nwith a clear path',
-    sub: 'A neon logic puzzle.\n600 boards to clear.',
+    sub: '600 glowing boards to clear,\nfrom a gentle start to expert.',
   ),
   (
     art: _Art.rule,
     source: '',
-    hue: GameThemes.ocean.arrowLine,
+    hue: GameThemes.aurora.arrowLine,
     headline: 'An arrow blocks\nits whole body',
     sub: 'Not just its head — read the whole\nshape before you tap.',
   ),
   (
     art: _Art.device,
-    source: '03_expert_board',
-    hue: GameThemes.aurora.arrowLine,
+    source: '03_home',
+    hue: GameThemes.midnight.accent,
+    headline: 'Something new\nevery day',
+    sub: 'A daily board, three missions and a\ngift. No account, and it plays offline.',
+  ),
+  (
+    art: _Art.device,
+    source: '04_daily',
+    hue: GameThemes.ember.arrowLine,
+    headline: 'Keep your\nstreak burning',
+    sub: 'Clear the board of the day and\nwatch the month fill up.',
+  ),
+  (
+    art: _Art.device,
+    source: '05_worlds',
+    hue: const Color(0xFF3FD45E),
+    headline: '3D levels that\nnever run out',
+    sub: 'Ten levels to a world, and always\nanother world after it.',
+  ),
+  (
+    art: _Art.device,
+    source: '06_expert_board',
+    hue: GameThemes.solar.arrowLine,
     headline: 'Then it gets hard',
     sub:
         'Eighteen by eighteen, and a hundred\nand thirty-eight arrows in one knot.',
   ),
   (
-    art: _Art.device,
-    source: '04_levels',
-    hue: GameThemes.midnight.accent,
-    headline: '600 boards,\nfour difficulties',
-    sub: 'Three hearts a board. The hearts\nyou keep become your stars.',
-  ),
-  (
-    art: _Art.triptych,
+    art: _Art.themes,
     source: '',
-    hue: GameThemes.ocean.arrowLine,
-    headline: 'Six colour themes',
-    sub: 'One board, three of the six.\nEvery arrow, every screen, recoloured.',
-  ),
-  (
-    art: _Art.device,
-    source: '02_home',
-    hue: GameThemes.aurora.accent,
-    headline: 'No account.\nNo internet.',
-    sub:
-        'A new board every day, a streak to\nkeep, and it all stays on your phone.',
+    hue: GameThemes.candy.arrowLine,
+    headline: 'Ten neon themes',
+    sub: 'Three are free, four you earn by\nplaying, three come in a pack.',
   ),
 ];
 
-/// The three captures the themes panel is built from.
-const _triptych = ['theme_ocean', 'theme_ember', 'theme_solar'];
+/// The captures the themes panel is built from, left to right.
+const _bands = ['theme_ocean', 'theme_jungle', 'theme_ember', 'theme_candy'];
 
-/// The captures that decide the shared window. A board screen fills about
-/// three fifths of the display and the rest is black, while the level list
-/// and the home screen run nearly to the bottom; sizing each phone to its own
-/// content gave six phones of six different heights. So the window is taken
-/// from the board screens — the shape the listing is mostly made of — and
-/// every other capture is slid into it, losing a little at the bottom rather
-/// than changing the phone.
-const _shapers = ['01_hard_board', '03_expert_board'];
+/// The capture that decides the shared window. A board screen fills about
+/// three fifths of the display and the rest is black, while the home screen
+/// and the level list run to the bottom; sizing each phone to its own content
+/// gave as many heights as there are panels. So the window is taken from the
+/// biggest board — a board is what the listing is mostly made of — and every
+/// other capture is slid into it, losing a little at the bottom rather than
+/// changing the phone.
+const _shaper = '06_expert_board';
 
-Future<void> _loadFont(String family, String path) async {
-  final loader = FontLoader(family)
-    ..addFont(Future.value(File(path).readAsBytesSync().buffer.asByteData()));
-  await loader.load();
-}
+/// Room left under that board. Any more and the hint button, which floats
+/// below it, comes into the picture cut in half.
+const _underBoard = 0.035;
+
+/// A board that ends lower than this stands next to those buttons, as it does
+/// on a tablet. There is no dead space to cut there, so the whole screen is
+/// shown.
+const _fullScreenFrom = 0.84;
 
 Future<ui.Image> _decode(String path) async {
   final file = File(path);
@@ -217,15 +234,16 @@ void main() {
 
   setUpAll(() async {
     // The rule panel draws a live board through [GameBoard], which takes its
-    // colours from the active palette. Ocean's cyan keeps the arrows clear of
-    // the red cross and the green tick painted over them.
+    // colours from the active palette. Aurora's violet keeps the arrows clear
+    // of the red cross and the green tick painted over them.
     // ignore: invalid_use_of_visible_for_testing_member
-    SharedPreferences.setMockInitialValues({'theme_id': 'ocean'});
+    SharedPreferences.setMockInitialValues({
+      'theme_id': 'aurora',
+      'entitlement_theme_pack': true,
+    });
     await AppStore.instance.init();
     await ThemeController.instance.load();
-    await _loadFont('DMSans', 'assets/fonts/DMSans.ttf');
-    await _loadFont(
-        'MaterialIcons', '$_materialFonts/MaterialIcons-Regular.otf');
+    await loadStoreFonts();
   });
 
   for (final entry in _devices.entries) {
@@ -237,7 +255,10 @@ void main() {
       for (var i = 0; i < _panels.length; i++) {
         final panel = _panels[i];
         final index = (i + 1).toString().padLeft(2, '0');
-        final name = panel.art == _Art.device ? panel.source : panel.art.name;
+        // The captures carry an order of their own, which is not this one.
+        final name = panel.art == _Art.device
+            ? panel.source.replaceFirst(RegExp(r'^\d+_'), '')
+            : panel.art.name;
 
         testWidgets('$index $name', (tester) async {
           final shots = <ui.Image>[];
@@ -247,16 +268,14 @@ void main() {
           await tester.runAsync(() async {
             // The window is the same for every panel on this platform, so
             // every phone comes out the same size and sits in the same place.
-            var span = 0.0;
-            for (final source in _shapers) {
-              final content = await _contentOf(platform, source);
-              span = math.max(span, content.bottom + 0.06);
-            }
-            span = span.clamp(0.2, 1.0);
+            final board = await _contentOf(platform, _shaper);
+            final span = board.bottom > _fullScreenFrom
+                ? 1.0
+                : board.bottom + _underBoard;
 
             final sources = switch (panel.art) {
               _Art.device => [panel.source],
-              _Art.triptych => _triptych,
+              _Art.themes => _bands,
               _Art.rule => const <String>[],
             };
             for (final source in sources) {
@@ -317,8 +336,8 @@ void main() {
 // ---------------------------------------------------------------------------
 
 /// The panel hue, pushed down to a background lightness. Mixing the hue into
-/// black instead desaturates it on the way, and six muddy roses and mauves
-/// are no better than six near-blacks.
+/// black instead desaturates it on the way, and a row of muddy roses and
+/// mauves is no better than a row of near-blacks.
 Color _deep(Color hue, double lightness) {
   final hsl = HSLColor.fromColor(hue);
   return hsl
@@ -472,7 +491,7 @@ class _Frame extends StatelessWidget {
   Widget _screen() {
     switch (panel.art) {
       case _Art.device:
-      case _Art.triptych:
+      case _Art.themes:
         return CustomPaint(painter: _Slice(shots: shots, windows: windows));
       case _Art.rule:
         return const _RuleScreen();
@@ -514,8 +533,10 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bezel = 7 * unit;
-    final outer = BorderRadius.circular(44 * unit);
-    final inner = BorderRadius.circular(44 * unit - bezel);
+    // A tablet's corners are far less round, and its buttons sit right in them.
+    final corner = (aspect > 0.6 ? 22 : 44) * unit;
+    final outer = BorderRadius.circular(corner);
+    final inner = BorderRadius.circular(corner - bezel);
 
     return AspectRatio(
       aspectRatio: aspect,
@@ -579,9 +600,9 @@ class _Body extends StatelessWidget {
 }
 
 /// Draws a horizontal slice of each image into its own vertical band of the
-/// screen. With one image that is a plain crop; with three captures of the
-/// same board under three palettes, the screens line up across the seams and
-/// the board simply changes colour as it crosses them.
+/// screen. With one image that is a plain crop; with several captures of the
+/// same board under different palettes, the screens line up across the seams
+/// and the board simply changes colour as it crosses them.
 class _Slice extends CustomPainter {
   _Slice({required this.shots, required this.windows});
 
@@ -667,10 +688,13 @@ class _RuleScreen extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         // Everything here scales off the screen it is drawn on, not off the
-        // frame, so the phone can be any size.
-        final w = box.maxWidth;
+        // frame, so the phone can be any size. The board and its two lines
+        // stand a good quarter taller than they are wide, which on a tablet
+        // makes the height the tighter of the two.
+        final w = math.min(box.maxWidth, box.maxHeight / 1.36);
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: w * 0.055),
+          padding: EdgeInsets.symmetric(
+              horizontal: (box.maxWidth - w) / 2 + w * 0.055),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

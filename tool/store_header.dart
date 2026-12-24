@@ -15,7 +15,6 @@
 // describe it. The safe area here is the 3840x1646 header crop centred in
 // the 5244x2950 frame — the narrowest shape this image can be asked to
 // become — which is 73% of the width and 56% of the height.
-import 'dart:io';
 import 'dart:math';
 
 import 'package:arrows_game/data/progress_store.dart';
@@ -29,8 +28,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _materialFonts =
-    '/Users/mac/development/flutter/bin/cache/artifacts/material_fonts';
+import 'store_fonts.dart';
 
 const _size = Size(5244, 2950);
 const _dpr = 2.0;
@@ -53,12 +51,6 @@ final _board = LevelGenerator(Random(5)).generate(
   label: 'Header',
 );
 
-Future<void> _loadFont(String family, String path) async {
-  final loader = FontLoader(family)
-    ..addFont(Future.value(File(path).readAsBytesSync().buffer.asByteData()));
-  await loader.load();
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -67,9 +59,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'theme_id': 'midnight'});
     await AppStore.instance.init();
     await ThemeController.instance.load();
-    await _loadFont('DMSans', 'assets/fonts/DMSans.ttf');
-    await _loadFont(
-        'MaterialIcons', '$_materialFonts/MaterialIcons-Regular.otf');
+    await loadStoreFonts();
   });
 
   testWidgets('header', (tester) async {

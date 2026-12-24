@@ -19,7 +19,6 @@
 //   python3 -c "from PIL import Image; [Image.open(p).convert('RGB').save(p)
 //     for p in ['store/events/event_card_1920x1080.png',
 //               'store/events/event_details_1080x1920.png']]"
-import 'dart:io';
 import 'dart:math';
 
 import 'package:arrows_game/data/progress_store.dart';
@@ -34,8 +33,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _materialFonts =
-    '/Users/mac/development/flutter/bin/cache/artifacts/material_fonts';
+import 'store_fonts.dart';
 
 const _dpr = 2.0;
 
@@ -55,22 +53,15 @@ LevelData _board(int seed, int rows, int cols) =>
       label: 'Event',
     );
 
-Future<void> _loadFont(String family, String path) async {
-  final loader = FontLoader(family)
-    ..addFont(Future.value(File(path).readAsBytesSync().buffer.asByteData()));
-  await loader.load();
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    await loadStoreFonts();
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({'theme_id': 'midnight'});
     await AppStore.instance.init();
     await ThemeController.instance.load();
-    await _loadFont(
-        'MaterialIcons', '$_materialFonts/MaterialIcons-Regular.otf');
   });
 
   Future<void> render(

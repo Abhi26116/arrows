@@ -32,8 +32,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _materialFonts =
-    '/Users/mac/development/flutter/bin/cache/artifacts/material_fonts';
+import 'store_fonts.dart';
 
 const _framesDir = String.fromEnvironment('FRAMES_DIR');
 
@@ -144,10 +143,8 @@ void main() {
     };
     addTearDown(() => FlutterError.onError = reportError);
 
-    await _loadFont('DMSans', 'assets/fonts/DMSans.ttf');
+    await loadStoreFonts();
     if (_isShort) await _loadFont('Devanagari', _devanagariFont);
-    await _loadFont(
-        'MaterialIcons', '$_materialFonts/MaterialIcons-Regular.otf');
 
     tester.view.physicalSize = Size(
       _logical.width * _pixelRatio,
