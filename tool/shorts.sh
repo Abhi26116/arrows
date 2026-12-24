@@ -11,7 +11,7 @@
 #                first tap, for "which arrow goes first?" clips; default 0
 #
 # Plays the board to the end through the shipping GameScreen (see
-# tool/app_preview.dart, DEVICE=shorts) and encodes 1080x1920 H.264 at 30fps
+# tool/shorts.dart) and encodes 1080x1920 H.264 at 30fps
 # with a silent audio track, so a trending sound can be added in the app at
 # upload time.
 set -euo pipefail
@@ -37,9 +37,8 @@ mkdir -p "$frames" store/shorts
 b64() { printf '%s' "$1" | base64 | tr -d '\n'; }
 
 echo "==> $name: recording level $level"
-flutter test tool/app_preview.dart \
+flutter test tool/shorts.dart \
   --dart-define=SCREENSHOT_MODE=true \
-  --dart-define=DEVICE=shorts \
   --dart-define=FRAMES_DIR="$frames" \
   --dart-define=LEVEL="$level" \
   --dart-define=HOLD_START="$hold" \
