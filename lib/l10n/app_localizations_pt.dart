@@ -309,6 +309,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAbout => 'Sobre';
 
   @override
+  String get settingsRate => 'Avalie o Arrows';
+
+  @override
+  String get settingsRateSub =>
+      'Sua avaliação ajuda outras pessoas a encontrar o jogo';
+
+  @override
   String get themesTitle => 'Temas';
 
   @override
@@ -477,15 +484,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageSystem => 'Idioma do sistema';
 
   @override
-  String get updateTitle => 'Atualização disponível';
+  String get updateTitle => 'Chegou uma versão nova!';
 
   @override
-  String updateBody(String version) {
-    return 'A versão $version saiu. Atualize para os tabuleiros e correções mais recentes.';
-  }
+  String get updateBody =>
+      'Receba os níveis e correções mais recentes. Seu progresso, suas moedas e sua sequência continuam com você.';
 
   @override
-  String get updateNow => 'Atualizar';
+  String get updateNow => 'Atualizar agora';
+
+  @override
+  String get updateReadyTitle => 'A atualização está pronta';
+
+  @override
+  String get updateReadyBody =>
+      'Reinicie o jogo para usar a versão nova. Leva alguns segundos.';
+
+  @override
+  String get updateRestart => 'Reiniciar agora';
 
   @override
   String get updateLater => 'Depois';

@@ -306,6 +306,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About';
 
   @override
+  String get settingsRate => 'Rate Arrows';
+
+  @override
+  String get settingsRateSub => 'Your review helps other players find the game';
+
+  @override
   String get themesTitle => 'Themes';
 
   @override
@@ -474,15 +480,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'System default';
 
   @override
-  String get updateTitle => 'Update available';
+  String get updateTitle => 'A new version is here!';
 
   @override
-  String updateBody(String version) {
-    return 'Version $version is out. Update for the latest boards and fixes.';
-  }
+  String get updateBody =>
+      'Get the newest levels and fixes. Your progress, coins and streak stay with you.';
 
   @override
-  String get updateNow => 'Update';
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateReadyTitle => 'The update is ready';
+
+  @override
+  String get updateReadyBody =>
+      'Restart the game to switch to the new version. It takes a few seconds.';
+
+  @override
+  String get updateRestart => 'Restart now';
 
   @override
   String get updateLater => 'Later';

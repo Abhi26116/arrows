@@ -63,6 +63,12 @@ class AppConfig {
   /// .addTestDeviceHashedId("<id>")" printed on the first run.
   static const List<String> consentTestDeviceIds = <String>[];
 
+  // Where the app lives in the two stores.
+  static const appStoreId = '6806600440';
+  static const appStoreUrl = 'https://apps.apple.com/app/id$appStoreId';
+  static const playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game';
+
   // Products, created under these exact ids in Play Console and App Store
   // Connect. The first three are non-consumables (restorable); the hint packs
   // are consumables and can be bought again.

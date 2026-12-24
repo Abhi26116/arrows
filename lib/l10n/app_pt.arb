@@ -97,6 +97,8 @@
   "settingsStatCleared": "Concluídos",
   "settingsStatReached": "Alcançado",
   "settingsAbout": "Sobre",
+  "settingsRate": "Avalie o Arrows",
+  "settingsRateSub": "Sua avaliação ajuda outras pessoas a encontrar o jogo",
 
   "themesTitle": "Temas",
   "themesUnlockInShop": "Desbloqueie o pacote de temas na Loja",
@@ -152,9 +154,12 @@
   "languageSystem": "Idioma do sistema",
 
 
-  "updateTitle": "Atualização disponível",
-  "updateBody": "A versão {version} saiu. Atualize para os tabuleiros e correções mais recentes.",
-  "updateNow": "Atualizar",
+  "updateTitle": "Chegou uma versão nova!",
+  "updateBody": "Receba os níveis e correções mais recentes. Seu progresso, suas moedas e sua sequência continuam com você.",
+  "updateNow": "Atualizar agora",
+  "updateReadyTitle": "A atualização está pronta",
+  "updateReadyBody": "Reinicie o jogo para usar a versão nova. Leva alguns segundos.",
+  "updateRestart": "Reiniciar agora",
   "updateLater": "Depois",
 
   "coinsCount": "{count} moedas",

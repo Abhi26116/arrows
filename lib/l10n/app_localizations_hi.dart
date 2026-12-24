@@ -308,6 +308,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsAbout => 'ऐप के बारे में';
 
   @override
+  String get settingsRate => 'Arrows को रेटिंग दें';
+
+  @override
+  String get settingsRateSub =>
+      'आपके रिव्यू से और खिलाड़ी इस गेम को ढूंढ पाते हैं';
+
+  @override
   String get themesTitle => 'थीम';
 
   @override
@@ -477,15 +484,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get languageSystem => 'फ़ोन की भाषा';
 
   @override
-  String get updateTitle => 'नया अपडेट आया है';
+  String get updateTitle => 'नया वर्ज़न आ गया!';
 
   @override
-  String updateBody(String version) {
-    return 'वर्ज़न $version आ गया है। नए बोर्ड और सुधारों के लिए अपडेट करें।';
-  }
+  String get updateBody =>
+      'नए लेवल और सुधार पाएं। आपकी प्रगति, सिक्के और स्ट्रीक वैसे ही रहेंगे।';
 
   @override
-  String get updateNow => 'अपडेट करें';
+  String get updateNow => 'अभी अपडेट करें';
+
+  @override
+  String get updateReadyTitle => 'अपडेट तैयार है';
+
+  @override
+  String get updateReadyBody =>
+      'नए वर्ज़न के लिए गेम को रीस्टार्ट करें। बस कुछ सेकंड लगेंगे।';
+
+  @override
+  String get updateRestart => 'अभी रीस्टार्ट करें';
 
   @override
   String get updateLater => 'बाद में';

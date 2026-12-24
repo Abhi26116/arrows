@@ -97,6 +97,8 @@
   "settingsStatCleared": "Selesai",
   "settingsStatReached": "Tercapai",
   "settingsAbout": "Tentang",
+  "settingsRate": "Beri nilai Arrows",
+  "settingsRateSub": "Ulasanmu membantu pemain lain menemukan game ini",
 
   "themesTitle": "Tema",
   "themesUnlockInShop": "Buka paket tema di Toko",
@@ -152,9 +154,12 @@
   "languageSystem": "Bahasa sistem",
 
 
-  "updateTitle": "Ada pembaruan",
-  "updateBody": "Versi {version} sudah keluar. Perbarui untuk papan dan perbaikan terbaru.",
-  "updateNow": "Perbarui",
+  "updateTitle": "Versi baru sudah hadir!",
+  "updateBody": "Dapatkan level dan perbaikan terbaru. Progres, koin, dan streak kamu tetap aman.",
+  "updateNow": "Perbarui sekarang",
+  "updateReadyTitle": "Pembaruan sudah siap",
+  "updateReadyBody": "Mulai ulang game untuk memakai versi baru. Hanya butuh beberapa detik.",
+  "updateRestart": "Mulai ulang sekarang",
   "updateLater": "Nanti",
 
   "coinsCount": "{count} koin",

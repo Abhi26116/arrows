@@ -308,6 +308,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsAbout => 'Tentang';
 
   @override
+  String get settingsRate => 'Beri nilai Arrows';
+
+  @override
+  String get settingsRateSub =>
+      'Ulasanmu membantu pemain lain menemukan game ini';
+
+  @override
   String get themesTitle => 'Tema';
 
   @override
@@ -476,15 +483,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get languageSystem => 'Bahasa sistem';
 
   @override
-  String get updateTitle => 'Ada pembaruan';
+  String get updateTitle => 'Versi baru sudah hadir!';
 
   @override
-  String updateBody(String version) {
-    return 'Versi $version sudah keluar. Perbarui untuk papan dan perbaikan terbaru.';
-  }
+  String get updateBody =>
+      'Dapatkan level dan perbaikan terbaru. Progres, koin, dan streak kamu tetap aman.';
 
   @override
-  String get updateNow => 'Perbarui';
+  String get updateNow => 'Perbarui sekarang';
+
+  @override
+  String get updateReadyTitle => 'Pembaruan sudah siap';
+
+  @override
+  String get updateReadyBody =>
+      'Mulai ulang game untuk memakai versi baru. Hanya butuh beberapa detik.';
+
+  @override
+  String get updateRestart => 'Mulai ulang sekarang';
 
   @override
   String get updateLater => 'Nanti';

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later stretch this to 288dp and show the middle 192 of it in
+     a circle. The cube is 180dp wide with its margin, so this keeps it the size
+     it is everywhere else. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launch_logo"
+    android:inset="54dp" />

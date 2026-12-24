@@ -6,9 +6,11 @@ import 'package:arrows_game/l10n/app_localizations.dart';
 import '../data/progress_store.dart';
 import '../services/consent_service.dart';
 import '../services/reminder_service.dart';
+import '../services/review_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
+import '../widgets/coin.dart';
 import '../widgets/reward_panels.dart';
 import 'language_screen.dart';
 import 'shop_screen.dart';
@@ -214,6 +216,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             builder: (_) => const LanguageScreen()),
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    _LinkTile(
+                      icon: Icons.star_rounded,
+                      tint: Gold.main,
+                      title: l.settingsRate,
+                      subtitle: l.settingsRateSub,
+                      onTap: ReviewService.instance.openStore,
+                    ),
                     if (_consentFormAvailable) ...[
                       const SizedBox(height: 10),
                       _LinkTile(
@@ -376,6 +386,7 @@ class _LinkTile extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.danger = false,
+    this.tint,
   });
 
   final IconData icon;
@@ -383,6 +394,9 @@ class _LinkTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final bool danger;
+
+  /// The colour of the icon, if it has one of its own.
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
@@ -400,7 +414,10 @@ class _LinkTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, color: danger ? AppColors.danger : AppColors.ink),
+              Icon(
+                icon,
+                color: tint ?? (danger ? AppColors.danger : AppColors.ink),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

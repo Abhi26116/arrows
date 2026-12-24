@@ -650,6 +650,18 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAbout;
 
+  /// No description provided for @settingsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Arrows'**
+  String get settingsRate;
+
+  /// No description provided for @settingsRateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review helps other players find the game'**
+  String get settingsRateSub;
+
   /// No description provided for @themesTitle.
   ///
   /// In en, this message translates to:
@@ -929,20 +941,38 @@ abstract class AppLocalizations {
   /// No description provided for @updateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update available'**
+  /// **'A new version is here!'**
   String get updateTitle;
 
   /// No description provided for @updateBody.
   ///
   /// In en, this message translates to:
-  /// **'Version {version} is out. Update for the latest boards and fixes.'**
-  String updateBody(String version);
+  /// **'Get the newest levels and fixes. Your progress, coins and streak stay with you.'**
+  String get updateBody;
 
   /// No description provided for @updateNow.
   ///
   /// In en, this message translates to:
-  /// **'Update'**
+  /// **'Update now'**
   String get updateNow;
+
+  /// No description provided for @updateReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The update is ready'**
+  String get updateReadyTitle;
+
+  /// No description provided for @updateReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the game to switch to the new version. It takes a few seconds.'**
+  String get updateReadyBody;
+
+  /// No description provided for @updateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now'**
+  String get updateRestart;
 
   /// No description provided for @updateLater.
   ///

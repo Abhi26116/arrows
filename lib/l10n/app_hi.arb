@@ -97,6 +97,8 @@
   "settingsStatCleared": "पूरे",
   "settingsStatReached": "पहुँचे",
   "settingsAbout": "ऐप के बारे में",
+  "settingsRate": "Arrows को रेटिंग दें",
+  "settingsRateSub": "आपके रिव्यू से और खिलाड़ी इस गेम को ढूंढ पाते हैं",
 
   "themesTitle": "थीम",
   "themesUnlockInShop": "शॉप में थीम पैक अनलॉक करें",
@@ -152,9 +154,12 @@
   "languageSystem": "फ़ोन की भाषा",
 
 
-  "updateTitle": "नया अपडेट आया है",
-  "updateBody": "वर्ज़न {version} आ गया है। नए बोर्ड और सुधारों के लिए अपडेट करें।",
-  "updateNow": "अपडेट करें",
+  "updateTitle": "नया वर्ज़न आ गया!",
+  "updateBody": "नए लेवल और सुधार पाएं। आपकी प्रगति, सिक्के और स्ट्रीक वैसे ही रहेंगे।",
+  "updateNow": "अभी अपडेट करें",
+  "updateReadyTitle": "अपडेट तैयार है",
+  "updateReadyBody": "नए वर्ज़न के लिए गेम को रीस्टार्ट करें। बस कुछ सेकंड लगेंगे।",
+  "updateRestart": "अभी रीस्टार्ट करें",
   "updateLater": "बाद में",
 
   "coinsCount": "{count} कॉइन",

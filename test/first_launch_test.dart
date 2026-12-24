@@ -17,7 +17,7 @@ void main() {
 
     await tester.pumpWidget(const ArrowsApp());
     await tester.pump();
-    await tester.tap(find.text('Clear the board'), warnIfMissed: false);
+    await tester.tap(find.text('Clear the board. Order is everything.'), warnIfMissed: false);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 600));

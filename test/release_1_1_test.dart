@@ -163,9 +163,16 @@ void main() {
       expect(await review.shouldAsk(totalCleared: 29, stars: 3), isFalse);
       expect(await review.shouldAsk(totalCleared: 30, stars: 1), isTrue);
 
-      // Three asks is the most there will ever be.
+      // Past the milestones, three times a year for as long as they play.
       await prefs.setInt('review_ask_count', 3);
       expect(await review.shouldAsk(totalCleared: 500, stars: 3), isFalse);
+      await prefs.setInt(
+        'review_asked_at',
+        DateTime.now()
+            .subtract(const Duration(days: 123))
+            .millisecondsSinceEpoch,
+      );
+      expect(await review.shouldAsk(totalCleared: 500, stars: 1), isTrue);
     });
   });
 }

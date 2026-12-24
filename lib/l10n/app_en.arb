@@ -109,6 +109,8 @@
   "settingsStatCleared": "Cleared",
   "settingsStatReached": "Reached",
   "settingsAbout": "About",
+  "settingsRate": "Rate Arrows",
+  "settingsRateSub": "Your review helps other players find the game",
 
   "themesTitle": "Themes",
   "themesUnlockInShop": "Unlock Theme Pack in Shop",
@@ -174,10 +176,12 @@
   "languageSystem": "System default",
 
 
-  "updateTitle": "Update available",
-  "updateBody": "Version {version} is out. Update for the latest boards and fixes.",
-  "@updateBody": { "placeholders": { "version": { "type": "String" } } },
-  "updateNow": "Update",
+  "updateTitle": "A new version is here!",
+  "updateBody": "Get the newest levels and fixes. Your progress, coins and streak stay with you.",
+  "updateNow": "Update now",
+  "updateReadyTitle": "The update is ready",
+  "updateReadyBody": "Restart the game to switch to the new version. It takes a few seconds.",
+  "updateRestart": "Restart now",
   "updateLater": "Later",
 
   "coinsCount": "{count} coins",

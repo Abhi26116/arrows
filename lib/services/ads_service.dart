@@ -48,11 +48,11 @@ class AdsService {
   /// The one way in. Runs the consent flow and then starts the SDK, once,
   /// however many callers ask.
   ///
-  /// Both the splash and every banner slot call this: the SDK now starts after
-  /// consent, so a screen can easily be built before it is up, and a banner
-  /// created too early silently never appears. Assigning the future before the
-  /// first await keeps concurrent callers on the same run, so ads can never
-  /// start ahead of consent.
+  /// The splash calls this as it ends, and so does every banner slot: the SDK
+  /// starts after consent, so a screen can easily be built before it is up, and
+  /// a banner created too early silently never appears. Assigning the future
+  /// before the first await keeps concurrent callers on the same run, so ads
+  /// can never start ahead of consent.
   Future<void> ensureInitialized() => _startup ??= _bootstrap();
 
   Future<void> _bootstrap() async {

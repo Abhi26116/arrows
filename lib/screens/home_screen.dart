@@ -23,6 +23,7 @@ import '../widgets/arrow_glyph.dart';
 import '../widgets/coin.dart';
 import '../widgets/home_cards.dart';
 import '../widgets/reward_panels.dart';
+import '../widgets/update_panel.dart';
 import 'block_levels_screen.dart';
 import 'daily_history_screen.dart';
 import 'game_screen.dart';
@@ -84,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (store.clearedAnywhere == 0) return;
     await Future<void>.delayed(const Duration(milliseconds: 500));
     // Not on top of a board the player has already gone on to.
-    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+    if (!mounted || !_onTop) return;
     await showGift(context);
   }
 
@@ -110,52 +111,42 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Checked on the home screen rather than at launch: it is a network call,
   /// and it must never be the reason the game is slow to open.
   Future<void> _maybeOfferUpdate() async {
-    if (!await UpdateService.instance.check()) return;
+    final updates = UpdateService.instance;
+    final offer = await updates.check();
+    if (offer == UpdateOffer.restart) return _offerRestart();
+    // Not on top of a board the player has already gone on to. The next launch
+    // asks again.
+    if (offer == UpdateOffer.none || !_onTop) return;
+    await updates.asked();
     if (!mounted) return;
-    final l = AppLocalizations.of(context);
-    final version = UpdateService.instance.available;
-    final update = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          l.updateTitle,
-          style: TextStyle(
-            fontFamily: 'DMSans',
-            fontVariations: const [FontVariation('wght', 700)],
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
-          ),
-        ),
-        content: Text(
-          l.updateBody(version ?? ''),
-          style: TextStyle(color: AppColors.muted, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child:
-                Text(l.updateLater, style: TextStyle(color: AppColors.muted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.updateNow),
-          ),
-        ],
-      ),
+    final yes = await showUpdate(
+      context,
+      from: updates.installed,
+      to: updates.available,
     );
-    if (update == true) {
-      await UpdateService.instance.start();
-    } else {
-      await UpdateService.instance.declined();
-    }
+    Analytics.instance.track('update', {'answer': yes ? 'yes' : 'later'});
+    // The download goes on while they play, so nothing waits for it.
+    if (yes) unawaited(updates.start().then((_) => _offerRestart()));
   }
+
+  /// Android has the update on the phone. A restart takes the board that is
+  /// open with it, so this only ever comes up here, and waits if the player is
+  /// somewhere else.
+  Future<void> _offerRestart() async {
+    final updates = UpdateService.instance;
+    if (!updates.restartWaiting || !_onTop) return;
+    updates.restartWaiting = false;
+    if (await showUpdateReady(context)) updates.restart();
+  }
+
+  /// Whether nothing is open on top of this screen.
+  bool get _onTop => mounted && ModalRoute.of(context)?.isCurrent != false;
 
   Future<void> _open(Widget page) async {
     SoundService.instance.play(Sfx.tap);
     await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
     if (mounted) await _fetchBoards();
+    await _offerRestart();
   }
 
   Future<void> _openDaily() => _open(

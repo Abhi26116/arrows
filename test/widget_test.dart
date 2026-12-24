@@ -18,11 +18,14 @@ void main() {
     await tester.pump();
 
     // Splash is up first, with the wordmark and no home controls.
-    expect(find.text('Clear the board'), findsOneWidget);
+    expect(find.text('Clear the board. Order is everything.'), findsOneWidget);
     // The home screen's primary action; tests run in English.
     expect(find.textContaining('Start playing'), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 1900));
+    // In the middle of it, with the cube in pieces.
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.textContaining('Start playing'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1700));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 600));
 
@@ -34,7 +37,7 @@ void main() {
     await tester.pumpWidget(const ArrowsApp());
     await tester.pump();
 
-    await tester.tap(find.text('Clear the board'), warnIfMissed: false);
+    await tester.tap(find.text('Clear the board. Order is everything.'), warnIfMissed: false);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 600));

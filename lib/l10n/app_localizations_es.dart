@@ -309,6 +309,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAbout => 'Acerca de';
 
   @override
+  String get settingsRate => 'Valora Arrows';
+
+  @override
+  String get settingsRateSub =>
+      'Tu reseña ayuda a que otros encuentren el juego';
+
+  @override
   String get themesTitle => 'Temas';
 
   @override
@@ -478,15 +485,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageSystem => 'Idioma del sistema';
 
   @override
-  String get updateTitle => 'Actualización disponible';
+  String get updateTitle => '¡Hay una versión nueva!';
 
   @override
-  String updateBody(String version) {
-    return 'Ya está la versión $version. Actualiza para los últimos tableros y mejoras.';
-  }
+  String get updateBody =>
+      'Consigue los niveles y mejoras más recientes. Tu progreso, tus monedas y tu racha se quedan contigo.';
 
   @override
-  String get updateNow => 'Actualizar';
+  String get updateNow => 'Actualizar ahora';
+
+  @override
+  String get updateReadyTitle => 'La actualización está lista';
+
+  @override
+  String get updateReadyBody =>
+      'Reinicia el juego para pasar a la versión nueva. Tarda unos segundos.';
+
+  @override
+  String get updateRestart => 'Reiniciar ahora';
 
   @override
   String get updateLater => 'Más tarde';

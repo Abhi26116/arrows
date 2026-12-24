@@ -42,6 +42,12 @@ void main() {
     await prefs.setBool('seen_how_to', true);
     await prefs.setBool('settings_sound', false);
     await prefs.setBool('settings_haptics', false);
+    // Home asks Play for an update first. There is none.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('de.ffuf.in_app_update/methods'),
+      (_) async => null,
+    );
   });
 
   void size(WidgetTester tester, Size size) {

@@ -97,6 +97,8 @@
   "settingsStatCleared": "Completados",
   "settingsStatReached": "Alcanzado",
   "settingsAbout": "Acerca de",
+  "settingsRate": "Valora Arrows",
+  "settingsRateSub": "Tu reseña ayuda a que otros encuentren el juego",
 
   "themesTitle": "Temas",
   "themesUnlockInShop": "Desbloquea el pack de temas en la Tienda",
@@ -152,9 +154,12 @@
   "languageSystem": "Idioma del sistema",
 
 
-  "updateTitle": "Actualización disponible",
-  "updateBody": "Ya está la versión {version}. Actualiza para los últimos tableros y mejoras.",
-  "updateNow": "Actualizar",
+  "updateTitle": "¡Hay una versión nueva!",
+  "updateBody": "Consigue los niveles y mejoras más recientes. Tu progreso, tus monedas y tu racha se quedan contigo.",
+  "updateNow": "Actualizar ahora",
+  "updateReadyTitle": "La actualización está lista",
+  "updateReadyBody": "Reinicia el juego para pasar a la versión nueva. Tarda unos segundos.",
+  "updateRestart": "Reiniciar ahora",
   "updateLater": "Más tarde",
 
   "coinsCount": "{count} monedas",
