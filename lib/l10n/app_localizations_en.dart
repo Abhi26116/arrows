@@ -331,7 +331,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String themesUnlockAll(String price) {
-    return 'Unlock all themes · $price';
+    return 'Unlock all themes and sounds · $price';
   }
 
   @override
@@ -369,7 +369,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopThemePack => 'Theme Pack';
 
   @override
-  String get shopThemePackBody => 'Unlock every theme, forever.';
+  String get shopThemePackBody => 'Every theme and every sound style, forever.';
 
   @override
   String get shopBonusHint => 'Bonus Hint';
@@ -412,7 +412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shopBundleBody(int hints) {
-    return 'No banners or pop-up ads, every theme, and $hints bonus hints.';
+    return 'No banners or pop-up ads, every theme and sound style, and $hints bonus hints.';
   }
 
   @override
@@ -720,4 +720,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAboutBody =>
       'ARROWS is a path-order puzzle. An arrow leaves the board only when nothing stands in its way, and it blocks along its whole body, not just its head. A blocked tap costs a heart, so read the board before you commit.';
+
+  @override
+  String get settingsSounds => 'Sound style';
+
+  @override
+  String soundsListen(String name) {
+    return 'Listen to $name';
+  }
+
+  @override
+  String get soundsTrialBody =>
+      'Watch a short ad and play with this sound for the next 24 hours.';
+
+  @override
+  String get moreAppsTitle => 'More apps from us';
+
+  @override
+  String get moreAppsBody =>
+      'Games and learning apps made by the Tiny Genius team.';
+
+  @override
+  String get moreAppsSee => 'See our apps';
+
+  @override
+  String get moreAppsOurs => 'Our apps';
+
+  @override
+  String get moreAppsGet => 'Get';
+
+  @override
+  String get moreAppsNew => 'New';
+
+  @override
+  String get moreAppsKids => 'For kids';
 }

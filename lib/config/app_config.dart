@@ -69,6 +69,14 @@ class AppConfig {
   static const playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game';
 
+  // The list of our other apps, kept in the `promo_apps` table of TinyGenius
+  // Hub: a row added there shows up in both apps without a release. The key is
+  // the public one that ships in every copy of TinyGenius; the table can only
+  // be read with it.
+  static const promoAppsUrl = 'https://cetlruhxofeixhchofsh.supabase.co/rest/v1/promo_apps';
+  static const promoAppsKey =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNldGxydWh4b2ZlaXhoY2hvZnNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5MzkxNDksImV4cCI6MjA5NDUxNTE0OX0.1fylGkZsYShaOIsDP8NNtgQO8YRRH38cZa2PfrQLniY';
+
   // Products, created under these exact ids in Play Console and App Store
   // Connect. The first three are non-consumables (restorable); the hint packs
   // are consumables and can be bought again.

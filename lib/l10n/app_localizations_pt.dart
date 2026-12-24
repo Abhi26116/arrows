@@ -335,7 +335,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String themesUnlockAll(String price) {
-    return 'Desbloquear todos os temas · $price';
+    return 'Desbloquear todos os temas e sons · $price';
   }
 
   @override
@@ -373,7 +373,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shopThemePack => 'Pacote de temas';
 
   @override
-  String get shopThemePackBody => 'Desbloqueie todos os temas, para sempre.';
+  String get shopThemePackBody =>
+      'Todos os temas e estilos de som, para sempre.';
 
   @override
   String get shopBonusHint => 'Dica extra';
@@ -416,7 +417,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shopBundleBody(int hints) {
-    return 'Sem banners nem anúncios pop-up, todos os temas e $hints dicas extras.';
+    return 'Sem banners nem anúncios pop-up, todos os temas e estilos de som, e $hints dicas extras.';
   }
 
   @override
@@ -723,4 +724,38 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsAboutBody =>
       'ARROWS é um quebra-cabeça de ordem. Uma seta só sai quando nada está no caminho, e ela bloqueia com o corpo inteiro, não só com a ponta. Um toque bloqueado custa um coração, então olhe bem o tabuleiro antes de tocar.';
+
+  @override
+  String get settingsSounds => 'Estilo de som';
+
+  @override
+  String soundsListen(String name) {
+    return 'Ouvir $name';
+  }
+
+  @override
+  String get soundsTrialBody =>
+      'Assista a um anúncio curto e jogue com este som nas próximas 24 horas.';
+
+  @override
+  String get moreAppsTitle => 'Mais apps nossos';
+
+  @override
+  String get moreAppsBody =>
+      'Jogos e apps para aprender, feitos pela equipe Tiny Genius.';
+
+  @override
+  String get moreAppsSee => 'Ver nossos apps';
+
+  @override
+  String get moreAppsOurs => 'Nossos apps';
+
+  @override
+  String get moreAppsGet => 'Obter';
+
+  @override
+  String get moreAppsNew => 'Novo';
+
+  @override
+  String get moreAppsKids => 'Para crianças';
 }

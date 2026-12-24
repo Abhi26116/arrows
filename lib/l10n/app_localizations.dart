@@ -695,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @themesUnlockAll.
   ///
   /// In en, this message translates to:
-  /// **'Unlock all themes · {price}'**
+  /// **'Unlock all themes and sounds · {price}'**
   String themesUnlockAll(String price);
 
   /// No description provided for @themesLocked.
@@ -761,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopThemePackBody.
   ///
   /// In en, this message translates to:
-  /// **'Unlock every theme, forever.'**
+  /// **'Every theme and every sound style, forever.'**
   String get shopThemePackBody;
 
   /// No description provided for @shopBonusHint.
@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopBundleBody.
   ///
   /// In en, this message translates to:
-  /// **'No banners or pop-up ads, every theme, and {hints} bonus hints.'**
+  /// **'No banners or pop-up ads, every theme and sound style, and {hints} bonus hints.'**
   String shopBundleBody(int hints);
 
   /// No description provided for @shopBestValue.
@@ -1303,6 +1303,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ARROWS is a path-order puzzle. An arrow leaves the board only when nothing stands in its way, and it blocks along its whole body, not just its head. A blocked tap costs a heart, so read the board before you commit.'**
   String get settingsAboutBody;
+
+  /// No description provided for @settingsSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound style'**
+  String get settingsSounds;
+
+  /// No description provided for @soundsListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to {name}'**
+  String soundsListen(String name);
+
+  /// No description provided for @soundsTrialBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad and play with this sound for the next 24 hours.'**
+  String get soundsTrialBody;
+
+  /// No description provided for @moreAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More apps from us'**
+  String get moreAppsTitle;
+
+  /// No description provided for @moreAppsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Games and learning apps made by the Tiny Genius team.'**
+  String get moreAppsBody;
+
+  /// No description provided for @moreAppsSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See our apps'**
+  String get moreAppsSee;
+
+  /// No description provided for @moreAppsOurs.
+  ///
+  /// In en, this message translates to:
+  /// **'Our apps'**
+  String get moreAppsOurs;
+
+  /// No description provided for @moreAppsGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get'**
+  String get moreAppsGet;
+
+  /// No description provided for @moreAppsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get moreAppsNew;
+
+  /// No description provided for @moreAppsKids.
+  ///
+  /// In en, this message translates to:
+  /// **'For kids'**
+  String get moreAppsKids;
 }
 
 class _AppLocalizationsDelegate

@@ -234,6 +234,13 @@ class AdsService {
             .startThemeTrial(themeId, const Duration(hours: 24)),
       );
 
+  /// A day with one premium sound style.
+  Future<bool> showRewardedForSoundTrial(String styleId) => _showRewarded(
+        'sound_trial',
+        onReward: () => AppStore.instance
+            .startSoundTrial(styleId, const Duration(hours: 24)),
+      );
+
   Future<bool> _showRewarded(
     String placement, {
     Future<void> Function()? onReward,

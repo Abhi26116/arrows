@@ -334,7 +334,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String themesUnlockAll(String price) {
-    return 'सारी थीम अनलॉक करें · $price';
+    return 'सारी थीम और साउंड अनलॉक करें · $price';
   }
 
   @override
@@ -372,7 +372,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shopThemePack => 'थीम पैक';
 
   @override
-  String get shopThemePackBody => 'हर थीम हमेशा के लिए अनलॉक करें।';
+  String get shopThemePackBody => 'हर थीम और हर साउंड स्टाइल, हमेशा के लिए।';
 
   @override
   String get shopBonusHint => 'बोनस संकेत';
@@ -416,7 +416,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String shopBundleBody(int hints) {
-    return 'कोई बैनर या पॉप-अप विज्ञापन नहीं, सारी थीम, और $hints बोनस संकेत।';
+    return 'कोई बैनर या पॉप-अप विज्ञापन नहीं, सारी थीम और साउंड स्टाइल, और $hints बोनस संकेत।';
   }
 
   @override
@@ -723,4 +723,37 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsAboutBody =>
       'ARROWS सही क्रम की पहेली है। तीर तभी निकलता है जब उसके रास्ते में कुछ न हो, और वह सिर्फ़ नोक से नहीं, पूरे शरीर से रास्ता रोकता है। रुके हुए तीर पर टैप करने से एक दिल जाता है, इसलिए पहले बोर्ड को ध्यान से देखें।';
+
+  @override
+  String get settingsSounds => 'साउंड स्टाइल';
+
+  @override
+  String soundsListen(String name) {
+    return '$name सुनें';
+  }
+
+  @override
+  String get soundsTrialBody =>
+      'एक छोटा विज्ञापन देखें और अगले 24 घंटे इसी साउंड के साथ खेलें।';
+
+  @override
+  String get moreAppsTitle => 'हमारे और ऐप';
+
+  @override
+  String get moreAppsBody => 'Tiny Genius टीम के बनाए गेम और लर्निंग ऐप।';
+
+  @override
+  String get moreAppsSee => 'हमारे ऐप देखें';
+
+  @override
+  String get moreAppsOurs => 'हमारे ऐप';
+
+  @override
+  String get moreAppsGet => 'डाउनलोड';
+
+  @override
+  String get moreAppsNew => 'नया';
+
+  @override
+  String get moreAppsKids => 'बच्चों के लिए';
 }

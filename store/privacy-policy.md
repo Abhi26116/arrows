@@ -1,13 +1,13 @@
 # Privacy Policy — Arrows
 
-**Last updated: 15 November 2026**
+**Last updated: 24 December 2026**
 
 Arrows is a puzzle game published by Tiny Genius Hub ("we", "us"). This policy
 explains what happens to data when you play it.
 
 ## The short version
 
-We do not run servers and we do not have accounts. Your progress lives on your
+We do not have accounts, and we do not keep your progress: it lives on your
 own device. What leaves your phone is what Google's advertising and the
 stores' payment systems need in order to work, and anonymous usage counts that
 tell us which boards are too hard — never anything that identifies you.
@@ -15,7 +15,7 @@ tell us which boards are too hard — never anything that identifies you.
 ## What stays on your device
 
 - Level progress, stars and your daily streak
-- Settings: sound, haptics, grid, chosen theme
+- Settings: sound, haptics, grid, chosen theme and sound style
 - Your display name for the local leaderboard
 - Purchases you have made (ad removal, theme pack, Everything Pack) and the
   hints you have left
@@ -37,7 +37,7 @@ choices:
   decline, ads still appear but are not personalised.
 - Buying **Remove Ads** (or the Everything Pack) stops banner and full-screen
   ads. Ads you choose to watch for a reward — a hint, an extra heart, a day
-  with a theme — stay on offer, so the ad SDK keeps running and may still
+  with a theme or a sound — stay on offer, so the ad SDK keeps running and may still
   process the data above.
 
 Google's own policy: https://policies.google.com/privacy
@@ -50,6 +50,13 @@ language. It carries **no identifier** — no advertising id, no device id, no
 account — only a random session number that is discarded after an hour of
 inactivity. Aptabase does not store IP addresses and keeps the data in the
 EU. Their policy: https://aptabase.com/legal/privacy
+
+**Supabase** hosts the list behind **More apps from us**. When you open
+Settings, the game downloads that list, and a picture for an app may come from
+the App Store's servers. The request asks for the list and nothing else: it
+carries no identifier and nothing about you or your game. As with any web
+request, the server sees the IP address it comes from. Their policy:
+https://supabase.com/privacy
 
 **Apple / Google Play** handle in-app purchases. We never see your payment
 details — we only learn whether a purchase succeeded.

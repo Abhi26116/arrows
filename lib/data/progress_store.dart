@@ -57,6 +57,9 @@ class AppStore extends ChangeNotifier {
   static const _keyShowGrid = 'settings_show_grid';
   static const _keyLocale = 'settings_locale';
   static const _keyThemeTrial = 'theme_trial_until_';
+  static const _keySoundStyle = 'sound_style';
+  static const _keyCoinSounds = 'coin_sounds';
+  static const _keySoundTrial = 'sound_trial_until_';
   static const _keyGrantedPurchases = 'granted_purchase_ids';
   static const _keyGrantedOnce = 'granted_once_';
   static const _keyCoins = 'coins';
@@ -237,18 +240,26 @@ class AppStore extends ChangeNotifier {
     return true;
   }
 
-  /// Themes bought with coins. They are kept for good, a reset included.
-  bool ownsTheme(String themeId) =>
-      _prefs?.getStringList(_keyCoinThemes)?.contains(themeId) ?? false;
+  /// Themes and sounds bought with coins. They are kept for good, a reset
+  /// included.
+  bool ownsTheme(String themeId) => _owns(_keyCoinThemes, themeId);
 
-  Future<bool> buyTheme(String themeId, int price) async {
+  bool ownsSound(String styleId) => _owns(_keyCoinSounds, styleId);
+
+  bool _owns(String list, String id) =>
+      _prefs?.getStringList(list)?.contains(id) ?? false;
+
+  Future<bool> buyTheme(String themeId, int price) =>
+      _buy(_keyCoinThemes, themeId, price);
+
+  Future<bool> buySound(String styleId, int price) =>
+      _buy(_keyCoinSounds, styleId, price);
+
+  Future<bool> _buy(String list, String id, int price) async {
     await init();
-    if (ownsTheme(themeId)) return true;
+    if (_owns(list, id)) return true;
     if (!await spendCoins(price)) return false;
-    await _prefs!.setStringList(_keyCoinThemes, [
-      ...?_prefs!.getStringList(_keyCoinThemes),
-      themeId,
-    ]);
+    await _prefs!.setStringList(list, [...?_prefs!.getStringList(list), id]);
     notifyListeners();
     return true;
   }
@@ -475,6 +486,14 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  String get soundStyleId => _prefs?.getString(_keySoundStyle) ?? 'classic';
+
+  Future<void> setSoundStyleId(String id) async {
+    await init();
+    await _prefs!.setString(_keySoundStyle, id);
+    notifyListeners();
+  }
+
   String get displayName {
     final n = _prefs?.getString(_keyDisplayName);
     if (n != null && n.trim().isNotEmpty) return n.trim();
@@ -551,23 +570,35 @@ class AppStore extends ChangeNotifier {
     return true;
   }
 
-  // —— Theme trials ——
+  // —— Theme and sound trials ——
 
   /// When the rewarded trial of [themeId] runs out, or null if there is none.
-  DateTime? themeTrialUntil(String themeId) {
-    final ms = _prefs?.getInt('$_keyThemeTrial$themeId');
+  DateTime? themeTrialUntil(String themeId) => _until(_keyThemeTrial, themeId);
+
+  DateTime? soundTrialUntil(String styleId) => _until(_keySoundTrial, styleId);
+
+  DateTime? _until(String key, String id) {
+    final ms = _prefs?.getInt('$key$id');
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
-  bool themeTrialActive(String themeId) {
-    final until = themeTrialUntil(themeId);
-    return until != null && DateTime.now().isBefore(until);
-  }
+  bool themeTrialActive(String themeId) => _ahead(themeTrialUntil(themeId));
 
-  Future<void> startThemeTrial(String themeId, Duration length) async {
+  bool soundTrialActive(String styleId) => _ahead(soundTrialUntil(styleId));
+
+  bool _ahead(DateTime? until) =>
+      until != null && DateTime.now().isBefore(until);
+
+  Future<void> startThemeTrial(String themeId, Duration length) =>
+      _startTrial(_keyThemeTrial, themeId, length);
+
+  Future<void> startSoundTrial(String styleId, Duration length) =>
+      _startTrial(_keySoundTrial, styleId, length);
+
+  Future<void> _startTrial(String key, String id, Duration length) async {
     await init();
     await _prefs!.setInt(
-      '$_keyThemeTrial$themeId',
+      '$key$id',
       DateTime.now().add(length).millisecondsSinceEpoch,
     );
     notifyListeners();

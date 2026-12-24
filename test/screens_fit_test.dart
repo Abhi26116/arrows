@@ -6,14 +6,17 @@ import 'package:arrows_game/logic/rewards.dart';
 import 'package:arrows_game/screens/daily_history_screen.dart';
 import 'package:arrows_game/screens/home_screen.dart';
 import 'package:arrows_game/screens/level_select_screen.dart';
+import 'package:arrows_game/screens/more_apps_screen.dart';
 import 'package:arrows_game/screens/settings_screen.dart';
 import 'package:arrows_game/screens/shop_screen.dart';
+import 'package:arrows_game/screens/sounds_screen.dart';
 import 'package:arrows_game/screens/themes_screen.dart';
 import 'package:arrows_game/theme/app_theme.dart';
 import 'package:arrows_game/widgets/coin.dart';
 import 'package:arrows_game/widgets/game_chrome.dart';
 import 'package:arrows_game/widgets/home_cards.dart';
 import 'package:arrows_game/widgets/reward_panels.dart';
+import 'package:arrows_game/widgets/unlock_offers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,7 +93,9 @@ void main() {
     ('daily', () => const DailyHistoryScreen()),
     ('shop', () => const ShopScreen()),
     ('themes', () => const ThemesScreen()),
+    ('sounds', () => const SoundsScreen()),
     ('settings', () => const SettingsScreen()),
+    ('more apps', () => const MoreAppsScreen()),
   ]) {
     testWidgets('$name fits the smallest phone in every language', (
       tester,
@@ -128,6 +133,11 @@ void main() {
         showGift,
         offerSaveStreak,
         offerReminder,
+        (c) => askForTrial(
+              c,
+              name: 'Music Box',
+              body: AppLocalizations.of(c).soundsTrialBody,
+            ),
         (c) => showPrize(c, AppLocalizations.of(c).chestTitle, Rewards.chest),
         (c) => showGamePanel(
               c,

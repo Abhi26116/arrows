@@ -60,6 +60,15 @@ flutter:
   generate: true
   assets:
     - assets/sounds/
+    - assets/sounds/marimba/
+    - assets/sounds/bubbles/
+    - assets/sounds/arcade/
+    - assets/sounds/musicbox/
+    - assets/sounds/piano/
+    - assets/sounds/crystal/
+    - assets/sounds/sitar/
+    - assets/sounds/space/
+    - assets/apps/
     - assets/icon/
   # Bundled offline (variable fonts) — previously fetched at runtime via google_fonts,
   # which threw and fell back to system fonts when offline. See EXTRAS.md.

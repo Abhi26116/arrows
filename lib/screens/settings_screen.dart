@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../audio/sfx.dart';
+import '../audio/sound_styles.dart';
 import 'package:arrows_game/l10n/app_localizations.dart';
 
 import '../data/progress_store.dart';
@@ -11,9 +12,12 @@ import '../theme/app_theme.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
 import '../widgets/coin.dart';
+import '../widgets/more_apps.dart';
 import '../widgets/reward_panels.dart';
 import 'language_screen.dart';
+import 'more_apps_screen.dart';
 import 'shop_screen.dart';
+import 'sounds_screen.dart';
 import 'themes_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -204,6 +208,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 10),
                     _LinkTile(
+                      icon: Icons.music_note_rounded,
+                      title: l.settingsSounds,
+                      subtitle: SoundStyles.current.name,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SoundsScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _LinkTile(
                       icon: Icons.translate_rounded,
                       title: AppLocalizations.of(context).settingsLanguage,
                       // The language currently in use, written in itself, so
@@ -233,6 +247,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => ConsentService.instance.showForm(),
                       ),
                     ],
+                    const SizedBox(height: 10),
+                    MoreAppsCard(
+                      onTap: () {
+                        SoundService.instance.play(Sfx.tap);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MoreAppsScreen(),
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 10),
                     _LinkTile(
                       icon: Icons.restart_alt_rounded,

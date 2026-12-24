@@ -335,7 +335,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String themesUnlockAll(String price) {
-    return 'Desbloquear todos los temas · $price';
+    return 'Desbloquear todos los temas y sonidos · $price';
   }
 
   @override
@@ -373,7 +373,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shopThemePack => 'Pack de temas';
 
   @override
-  String get shopThemePackBody => 'Desbloquea todos los temas, para siempre.';
+  String get shopThemePackBody =>
+      'Todos los temas y estilos de sonido, para siempre.';
 
   @override
   String get shopBonusHint => 'Pista extra';
@@ -417,7 +418,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String shopBundleBody(int hints) {
-    return 'Sin banners ni anuncios emergentes, todos los temas y $hints pistas extra.';
+    return 'Sin banners ni anuncios emergentes, todos los temas y estilos de sonido, y $hints pistas extra.';
   }
 
   @override
@@ -725,4 +726,38 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsAboutBody =>
       'ARROWS es un rompecabezas de orden. Una flecha solo sale si nada le cierra el paso, y bloquea con todo su cuerpo, no solo con la punta. Un toque bloqueado cuesta un corazón, así que mira bien el tablero antes de tocar.';
+
+  @override
+  String get settingsSounds => 'Estilo de sonido';
+
+  @override
+  String soundsListen(String name) {
+    return 'Escuchar $name';
+  }
+
+  @override
+  String get soundsTrialBody =>
+      'Mira un anuncio corto y juega con este sonido durante las próximas 24 horas.';
+
+  @override
+  String get moreAppsTitle => 'Más apps nuestras';
+
+  @override
+  String get moreAppsBody =>
+      'Juegos y apps para aprender, hechos por el equipo de Tiny Genius.';
+
+  @override
+  String get moreAppsSee => 'Ver nuestras apps';
+
+  @override
+  String get moreAppsOurs => 'Nuestras apps';
+
+  @override
+  String get moreAppsGet => 'Obtener';
+
+  @override
+  String get moreAppsNew => 'Nuevo';
+
+  @override
+  String get moreAppsKids => 'Para niños';
 }

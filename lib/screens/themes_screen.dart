@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:arrows_game/l10n/app_localizations.dart';
 
 import '../audio/sfx.dart';
-import '../config/app_config.dart';
 import '../data/progress_store.dart';
 import '../models/direction.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
 import '../logic/rewards.dart';
-import '../services/iap_service.dart';
-import '../theme/app_theme.dart';
 import '../theme/game_themes.dart';
 import '../theme/theme_controller.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/arrow_glyph.dart';
 import '../widgets/coin.dart';
+import '../widgets/unlock_offers.dart';
 import 'shop_screen.dart';
 
 class ThemesScreen extends StatefulWidget {
@@ -44,76 +42,13 @@ class _ThemesScreenState extends State<ThemesScreen> {
   /// good from the shop.
   Future<void> _offerTrial(GameTheme theme) async {
     final l = AppLocalizations.of(context);
-    final pack = IapService.instance.product(AppConfig.iapThemePack);
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.themesTrialTitle(theme.name),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'DMSans',
-                  fontVariations: const [FontVariation('wght', 700)],
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
-                  color: AppColors.ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l.themesTrialBody,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted, height: 1.4),
-              ),
-              const SizedBox(height: 18),
-              ElevatedButton.icon(
-                onPressed: () => Navigator.pop(context, 'ad'),
-                icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
-                label: Text(l.themesTrialWatch),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: () => Navigator.pop(context, 'shop'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.ink,
-                  side: BorderSide(color: AppColors.surfaceHigh),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text(
-                  pack == null
-                      ? l.themesUnlockInShop
-                      : l.themesUnlockAll(pack.price),
-                ),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  l.hintOutLater,
-                  style: TextStyle(color: AppColors.muted),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final choice = await askForTrial(
+      context,
+      name: theme.name,
+      body: l.themesTrialBody,
     );
-    if (!mounted) return;
-    if (choice == 'shop') return _openShop();
-    if (choice != 'ad') return;
+    if (!mounted || choice == null) return;
+    if (choice == TrialChoice.shop) return _openShop();
 
     final earned = await AdsService.instance.showRewardedForThemeTrial(
       theme.id,
@@ -132,50 +67,14 @@ class _ThemesScreenState extends State<ThemesScreen> {
 
   /// A theme with a price in coins: paid for once and kept.
   Future<void> _offerForCoins(GameTheme theme) async {
-    final l = AppLocalizations.of(context);
-    final store = AppStore.instance;
-    final missing = theme.price - store.coins;
-    if (missing > 0) {
-      SoundService.instance.play(Sfx.blocked);
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l.coinsMissing(missing))));
+    final yes = await askForCoins(
+      context,
+      name: theme.name,
+      price: theme.price,
+    );
+    if (!yes || !await AppStore.instance.buyTheme(theme.id, theme.price)) {
       return;
     }
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          l.themesBuyTitle(theme.name),
-          style: boldText(20, AppColors.ink),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PrizeRow(Prize(coins: theme.price), size: 26),
-            const SizedBox(height: 10),
-            Text(l.themesBuyBody, style: TextStyle(color: AppColors.muted)),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(
-              l.hintOutLater,
-              style: TextStyle(color: AppColors.muted),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.themesUnlock),
-          ),
-        ],
-      ),
-    );
-    if (yes != true || !await store.buyTheme(theme.id, theme.price)) return;
     Analytics.instance.track('coins_spent', {'on': 'theme_${theme.id}'});
     SoundService.instance.play(Sfx.win);
     SoundService.instance.hapticMedium();

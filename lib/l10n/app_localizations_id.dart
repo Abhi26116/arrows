@@ -334,7 +334,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String themesUnlockAll(String price) {
-    return 'Buka semua tema · $price';
+    return 'Buka semua tema dan suara · $price';
   }
 
   @override
@@ -372,7 +372,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get shopThemePack => 'Paket tema';
 
   @override
-  String get shopThemePackBody => 'Buka semua tema, selamanya.';
+  String get shopThemePackBody => 'Semua tema dan gaya suara, selamanya.';
 
   @override
   String get shopBonusHint => 'Petunjuk tambahan';
@@ -415,7 +415,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String shopBundleBody(int hints) {
-    return 'Tanpa banner atau iklan pop-up, semua tema, dan $hints petunjuk tambahan.';
+    return 'Tanpa banner atau iklan pop-up, semua tema dan gaya suara, dan $hints petunjuk tambahan.';
   }
 
   @override
@@ -722,4 +722,38 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsAboutBody =>
       'ARROWS adalah teka-teki urutan. Panah hanya keluar kalau jalurnya kosong, dan seluruh badannya menghalangi, bukan cuma kepalanya. Ketukan yang terhalang memakan satu hati, jadi baca papannya dulu.';
+
+  @override
+  String get settingsSounds => 'Gaya suara';
+
+  @override
+  String soundsListen(String name) {
+    return 'Dengarkan $name';
+  }
+
+  @override
+  String get soundsTrialBody =>
+      'Tonton iklan singkat dan main dengan suara ini selama 24 jam ke depan.';
+
+  @override
+  String get moreAppsTitle => 'Aplikasi lain dari kami';
+
+  @override
+  String get moreAppsBody =>
+      'Game dan aplikasi belajar buatan tim Tiny Genius.';
+
+  @override
+  String get moreAppsSee => 'Lihat aplikasi kami';
+
+  @override
+  String get moreAppsOurs => 'Aplikasi kami';
+
+  @override
+  String get moreAppsGet => 'Dapatkan';
+
+  @override
+  String get moreAppsNew => 'Baru';
+
+  @override
+  String get moreAppsKids => 'Untuk anak';
 }

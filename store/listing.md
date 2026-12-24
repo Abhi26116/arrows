@@ -431,17 +431,18 @@ required.
 | Product id | Type | Price (USD tier) | What it gives |
 | --- | --- | --- | --- |
 | `arrows_remove_ads` | Non-consumable | $3.99 (was $1.99) | No banners or interstitials, +10 hints once. Rewarded ads stay optional. |
-| `arrows_theme_pack` | Non-consumable | $0.99 | Every theme, for good: Aurora, Noir and Solar, which come no other way, and the four that otherwise cost coins |
+| `arrows_theme_pack` | Non-consumable | $0.99 | Every theme, for good: Aurora, Noir and Solar, which come no other way, and the four that otherwise cost coins. The same for the sound styles: Piano, Crystal, Sitar and Space, and the two that cost coins |
 | `arrows_bundle` | Non-consumable | $4.99 | Everything Pack: both of the above + 30 hints |
 | `arrows_hints_15` | Consumable | $0.99 | 15 hints |
 | `arrows_hints_60` | Consumable | $2.99 | 60 hints |
 
 Hint counts live in `AppConfig.hintsPerProduct`; keep this table and the store
 descriptions in step with it. The Theme Pack's own description in both consoles
-should say "Unlock every theme", not name three.
+should say "Unlock every theme and sound", not name three. Until a build with the
+sound styles is live it has to stay "Unlock every theme".
 
 Coins are not sold. They come from playing, gifts and optional rewarded ads,
-and buy hints and the four coin themes.
+and buy hints, the four coin themes and two sound styles.
 
 ## Category
 
