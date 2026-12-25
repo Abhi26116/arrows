@@ -11,6 +11,7 @@ import 'package:arrows_game/theme/theme_controller.dart';
 import 'package:arrows_game/widgets/block_board.dart';
 import 'package:arrows_game/widgets/block_camera.dart';
 import 'package:arrows_game/widgets/game_board.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +102,21 @@ Offset? nextBlock(
   bool up = false,
   double yaw = 0,
   double pitch = 0,
+}) => findBlock(tester, session, up: up, yaw: yaw, pitch: pitch)?.at;
+
+/// The same, and which block that is.
+///
+/// With [wrong] it is a block that cannot leave yet: the one closest to the
+/// middle, and rather one with room to run into what is in its way. [not] are
+/// ones that will not do.
+({Offset at, int id})? findBlock(
+  WidgetTester tester,
+  BlockSession session, {
+  bool up = false,
+  bool wrong = false,
+  Set<int> not = const {},
+  double yaw = 0,
+  double pitch = 0,
 }) {
   final box = tester.renderObject<RenderBox>(find.byType(BlockBoard));
   final look = tester.widget<BlockBoard>(find.byType(BlockBoard)).look!.value;
@@ -116,8 +132,17 @@ Offset? nextBlock(
     return hit != null && session.blockIdAt(hit) == id;
   }
 
+  final free = session.clearableIds();
+  double rank(Offset at, int id) => wrong
+      ? (at - box.size.center(Offset.zero)).distance +
+            (session.preview(id).gap == 0 ? box.size.longestSide : 0)
+      : at.dy;
   Offset? best;
-  for (final id in session.clearableIds()) {
+  int? found;
+  var least = double.infinity;
+  for (final id in wrong ? [for (final b in session.blocks) b.id] : free) {
+    if (not.contains(id)) continue;
+    if (wrong && free.contains(id)) continue;
     final block = session.block(id)!;
     if (up && block.direction != Direction3.up) continue;
     for (final c in block.cells) {
@@ -135,11 +160,12 @@ Offset? nextBlock(
         ].every((d) => hits(at + d, id))) {
           continue;
         }
-        if (best == null || at.dy < best.dy) best = at;
+        final r = rank(at, id);
+        if (r < least) (best, found, least) = (at, id, r);
       }
     }
   }
-  return best == null ? null : box.localToGlobal(best);
+  return best == null ? null : (at: box.localToGlobal(best), id: found!);
 }
 
 /// The same for a flat board. [end] is how long after the last tap to stop.
@@ -156,10 +182,11 @@ Future<void> playArrows(
   expect(session.mistakes, 0);
 }
 
-/// Where to tap for the next free arrow of a flat board.
-Offset nextArrow(WidgetTester tester, PlaySession session) {
+/// Where to tap for the next free arrow of a flat board, or for the arrow [id].
+Offset nextArrow(WidgetTester tester, PlaySession session, {int? id}) {
   final c = session.controller;
-  final (row, col) = c.arrows[c.clearableArrowIds().first]!.cells.first;
+  final cells = c.arrows[id ?? c.clearableArrowIds().first]!.cells;
+  final (row, col) = id == null ? cells.first : cells[cells.length ~/ 2];
   final box = tester.renderObject<RenderBox>(
     find.descendant(
       of: find.byType(GameBoard),
@@ -195,6 +222,26 @@ void muteSounds() {
   ]) {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(MethodChannel(channel), (_) async => null);
+  }
+}
+
+/// Tells [heard] which file the game asks for whenever it plays a sound. The
+/// sound itself still goes nowhere: the game is used to one that will not load.
+void overhearSounds(void Function(String file) heard) {
+  final before = AudioCache.instance;
+  AudioCache.instance = _Ears(heard);
+  addTearDown(() => AudioCache.instance = before);
+}
+
+class _Ears extends AudioCache {
+  _Ears(this.heard);
+
+  final void Function(String file) heard;
+
+  @override
+  Future<String> loadPath(String fileName) async {
+    heard('$prefix$fileName');
+    throw StateError('No sound while filming');
   }
 }
 

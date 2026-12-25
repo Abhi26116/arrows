@@ -145,44 +145,53 @@ always there, so the daily challenge alone is not enough for an event.
 
 ## 4. YouTube Shorts / Instagram Reels
 
-Clips live in `store/shorts/` (1080x1920, H.264, silent audio track — add a
-trending sound inside the app when posting). Each one plays a real board from
-the shipping game, start to finish.
+Clips live in `store/shorts/` (1080x1920, H.264, with the sounds the game itself
+played while it was filmed). Each one plays a real board from the shipping game,
+start to finish. The phone apps can lay a trending sound over them when posting.
 
 Post 3–4 a week rather than all at once. Same clip on both platforms is fine.
-Pin a comment with the store link. Android link goes in once Play production is
-live.
+Put the link (`https://arrows-game-app.netlify.app/`, it opens the right store)
+in the Instagram bio and on the YouTube channel profile: YouTube does not make
+links in Shorts comments and descriptions clickable.
 
 **Links**
 - App Store: `https://apps.apple.com/app/id6806600440`
-- Google Play (after production): `https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game`
+- Google Play: `https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game`
 
 **Clips and captions** (Shorts title ≤ 100 chars; the first line is what shows).
 Record them again with `./tool/shorts.sh` (all) or `./tool/shorts.sh <name>`.
-Level, caption, colour and theme of each are in the list at the top of
-`tool/shorts.dart`; a new clip is one more entry there.
+Level, caption, colour, theme and sound style of each are in the list at the top
+of `tool/shorts.dart`; a new clip is one more entry there. `tool/mix_sounds.py`
+lays the sounds under the picture, and every clip comes out equally loud.
 
 | File | Board | On-screen caption | Post title / first line | Hashtags |
 | --- | --- | --- | --- | --- |
-| `cube_satisfying.mp4` | 3D level 10, 69 blocks · 27 s | Taking a cube apart, one block at a time | Taking a whole cube apart, one block at a time 🧊 | #satisfying #oddlysatisfying #puzzle #3dpuzzle #mobilegames |
-| `cube_challenge.mp4` | 3D level 5, 24 blocks, 3 s pause first · 20 s | Pause. Which block goes first? | Pause it. Which block goes first? 🤔 #shorts | #puzzle #brainteaser #3dpuzzle #logicpuzzle #iqtest |
-| `challenge_level30.mp4` | 11x11, 30 arrows, 3 s pause first · 19 s | Pause. Which arrows can escape first? | Pause it. Which arrows can escape first? 🤔 #shorts | #puzzle #brainteaser #logicpuzzle #puzzlegame #iqtest |
-| `hindi_level56.mp4` | 15x15, 83 arrows · 29 s | क्या आप सारे तीर सही क्रम में निकाल सकते हैं? | क्या आप सारे तीर सही क्रम में निकाल सकते हैं? 🧠 #shorts | #पहेली #dimagikhel #puzzle #brainteaser #indiangamer |
-| `satisfying_level200.mp4` | 18x18, 110 arrows · 30 s | Clearing an 18x18 board, one arrow at a time | So satisfying… every arrow out in the right order ✅ | #satisfying #oddlysatisfying #puzzle #mobilegames |
-| `level600.mp4` | 18x18, the last board · 29 s | Level 600. The last board. | Level 600. The last board. Can you get this far? | #puzzle #hardpuzzle #logicgame #puzzlegame #shorts |
+| `cube_satisfying.mp4` | 3D level 10, 69 blocks, opens mid-flight · 24 s | 69 blocks. Not one wrong tap. | 69 blocks. Not one wrong tap. | #satisfying #oddlysatisfying #puzzle #3dpuzzle #mobilegames |
+| `cube_challenge.mp4` | 3D level 5, 24 blocks, two wrong taps first · 15 s | Looks easy. / Wrong. 2 hearts left. / Wrong again. / 1 heart left. No more mistakes. | Two wrong taps. One heart left. | #puzzle #brainteaser #3dpuzzle #logicpuzzle #iqtest |
+| `challenge_level30.mp4` | 11x11, 30 arrows (8 free at the start), one wrong tap first · 16 s | 30 arrows. Only 8 can move. / Not that one. / One heart gone. No more mistakes. | 30 arrows. Only 8 can move. | #puzzle #brainteaser #logicpuzzle #puzzlegame #iqtest |
+| `hindi_level56.mp4` | 15x15, 83 arrows, two wrong taps first · 24 s | आसान लगता है? / गलत! 2 दिल बचे हैं। / फिर गलत! / सिर्फ़ 1 दिल बचा है। अब हर तीर सही चाहिए। | दो गलत टैप, सिर्फ़ 1 दिल बचा। | #पहेली #dimagikhel #puzzle #brainteaser #indiangamer |
+| `satisfying_level200.mp4` | 18x18, 110 arrows, opens mid-flight · 25 s | 110 arrows. Not one wrong tap. | 110 arrows on one board. One wrong tap costs a heart. | #satisfying #oddlysatisfying #puzzle #mobilegames |
+| `level600.mp4` | 18x18, the last board, 109 arrows, two wrong taps first · 26 s | Level 600. The last board. / Wrong. 2 hearts left. / Wrong again. / The last board. 1 heart left. | Level 600, the last board, with one heart left. | #puzzle #hardpuzzle #logicgame #puzzlegame #shorts |
 
 **Post them only once the version with the 3D mode is live.** Every clip ends on
 the new icon and shows the new look, and the two cube clips play a mode the
 version before it does not have.
 
+Something happens in the first second of every clip, up close: a wrong tap that
+costs a heart, or pieces already flying. The first versions stood still for up to
+four seconds, and nobody waits that long. Numbers in the captions are counted
+from the boards; count again when a clip gets another level.
+
 Big flat boards play at up to 2x so that every clip stays under 30 seconds.
 Every clip ends on the game's own "Cleared" card with the icon and "Arrows: Tap
-Escape Puzzle / Free on the App Store" (Hindi clip: "Arrows: तीर पहेली / App
-Store पर मुफ़्त"). The flat boards wear themes that are free or bought with coins,
-never the paid ones.
+Escape Puzzle / Free on Google Play" (Hindi clip: "Arrows: तीर पहेली / Google
+Play पर मुफ़्त"). It names Google Play alone because on 25 Dec 2026 only Play had
+the version with the 3D mode (1.1.1); once the App Store has it too, change the
+two `end` texts in `tool/shorts.dart` and record again. Themes and sound styles
+in the clips are free ones or bought with coins, never the paid ones.
 
 **Description (all clips)**
 ```
 Arrows: Tap Escape Puzzle — tap an arrow, and it escapes only if its path is clear. 600 boards, daily challenge, plays offline.
-iPhone: https://apps.apple.com/app/id6806600440
+Android: https://play.google.com/store/apps/details?id=com.arrowsgame.arrows_game
 ```

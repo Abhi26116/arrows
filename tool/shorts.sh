@@ -5,8 +5,8 @@
 #
 # The clips are listed in tool/shorts.dart: which level, which caption, which
 # colour. Each is played to the end through the shipping game and encoded to
-# store/shorts/<name>.mp4, 1080x1920 H.264 at 30fps with a silent audio track,
-# so a trending sound can be added in the app at upload time.
+# store/shorts/<name>.mp4, 1080x1920 H.264 at 30fps, with the sounds the game
+# played while it was filmed.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -37,12 +37,19 @@ record() {
     echo "==> $name failed, see $work/$name.log" >&2
     return 1
   }
-  ffmpeg -y -loglevel error -i "$work/$name.mkv" \
-    -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+  python3 tool/mix_sounds.py "$work/$name.mkv.sounds" "$(ffprobe -v error \
+    -show_entries format=duration -of csv=p=0 "$work/$name.mkv")" \
+    "$work/$name.wav"
+  # Every clip as loud as the next, whatever its sounds and however fast it is.
+  local loud
+  loud="$(ffmpeg -hide_banner -nostats -i "$work/$name.wav" -af ebur128 \
+    -f null - 2>&1 | awk '$1 == "I:" { v = $2 } END { print v }')"
+  ffmpeg -y -loglevel error -i "$work/$name.mkv" -i "$work/$name.wav" \
+    -af "volume=$(awk -v at="$loud" 'BEGIN { print -15 - at }')dB" \
     -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" \
     -c:v libx264 -profile:v high -level 4.1 -r 30 -crf 18 \
     -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
-    -c:a aac -b:a 128k -shortest -movflags +faststart \
+    -c:a aac -b:a 128k -movflags +faststart \
     "store/shorts/$name.mp4"
   echo "==> store/shorts/$name.mp4, $(ffprobe -v error \
     -show_entries format=duration -of csv=p=0 "store/shorts/$name.mp4")s"

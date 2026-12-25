@@ -4,8 +4,12 @@
 //
 // Nothing here is faked: it drives the screens the app ships, taps pieces the
 // game reports as free and films whatever the widget tree draws. Only the
-// caption, the frame and the rings that show the taps are laid over it. Big
-// flat boards play back at up to twice the speed.
+// caption, the frame and the rings that show the taps are laid over it, and
+// the camera starts up close. Big flat boards play back at up to twice the
+// speed.
+//
+// A clip has about a second before a thumb moves on, so something happens at
+// once: a wrong tap that costs a heart, or pieces already flying.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -16,6 +20,8 @@ import 'package:arrows_game/screens/block_game_screen.dart';
 import 'package:arrows_game/screens/game_screen.dart';
 import 'package:arrows_game/theme/game_themes.dart';
 import 'package:arrows_game/theme/theme_controller.dart';
+import 'package:arrows_game/widgets/block_board.dart';
+import 'package:arrows_game/widgets/game_board.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,9 +43,11 @@ class _Clip {
     required this.caption,
     required this.hue,
     required this.play,
-    this.end = 'Arrows: Tap Escape Puzzle\nFree on the App Store',
+    required this.sound,
+    this.end = 'Arrows: Tap Escape Puzzle\nFree on Google Play',
   });
 
+  /// There from the very first frame.
   final String caption;
 
   /// Takes the caption's place once the board is clear, beside the icon.
@@ -48,76 +56,136 @@ class _Clip {
   /// The colour of the light behind the phone.
   final Color hue;
   final Future<void> Function(Film) play;
+
+  /// The sound style it is played with. One that is free or earned with coins.
+  final String sound;
 }
 
 final _clips = <String, _Clip>{
   'cube_satisfying': _Clip(
-    caption: 'Taking a cube apart,\none block at a time',
+    caption: '69 blocks.\nNot one wrong tap.',
     hue: const Color(0xFF22B8E6),
-    play: (film) => _blocks(film, 10),
+    play: (film) => _blocks(film, 10, rush: 14),
+    sound: 'marimba',
   ),
   'cube_challenge': _Clip(
-    caption: 'Pause.\nWhich block goes first?',
+    caption: 'Looks easy.',
     hue: const Color(0xFFB06BFF),
-    play: (film) => _blocks(film, 5, hold: 90, move: 13, turnAfter: 7),
+    play: (film) => _blocks(
+      film,
+      5,
+      wrong: const ['Wrong.\n2 hearts left.', 'Wrong again.'],
+      then: '1 heart left.\nNo more mistakes.',
+      move: 11,
+      turnAfter: 7,
+    ),
+    sound: 'bubbles',
   ),
   'challenge_level30': _Clip(
-    caption: 'Pause. Which arrows\ncan escape first?',
+    caption: '30 arrows.\nOnly 8 can move.',
     // Not the red of its arrows: that much red looks like an alarm.
     hue: const Color(0xFF3F7DFF),
-    play: (film) => _arrows(film, 30, theme: 'midnight', hold: 90),
+    play: (film) => _arrows(
+      film,
+      30,
+      theme: 'midnight',
+      wrong: const ['Not that one.'],
+      then: 'One heart gone.\nNo more mistakes.',
+    ),
+    sound: 'marimba',
   ),
   'hindi_level56': _Clip(
-    caption: 'क्या आप सारे तीर\nसही क्रम में निकाल सकते हैं?',
-    end: 'Arrows: तीर पहेली\nApp Store पर मुफ़्त',
+    caption: 'आसान लगता है?',
+    end: 'Arrows: तीर पहेली\nGoogle Play पर मुफ़्त',
     hue: GameThemes.candy.arrowLine,
-    play: (film) => _arrows(film, 56, theme: 'candy'),
+    play: (film) => _arrows(
+      film,
+      56,
+      theme: 'candy',
+      wrong: const ['गलत!\n2 दिल बचे हैं।', 'फिर गलत!'],
+      then: 'सिर्फ़ 1 दिल बचा है।\nअब हर तीर सही चाहिए।',
+    ),
+    sound: 'musicbox',
   ),
   'satisfying_level200': _Clip(
-    caption: 'Clearing an 18x18 board,\none arrow at a time',
+    caption: '110 arrows.\nNot one wrong tap.',
     hue: GameThemes.ocean.arrowLine,
     play: (film) => _arrows(film, 200, theme: 'ocean'),
+    sound: 'bubbles',
   ),
   'level600': _Clip(
     caption: 'Level 600.\nThe last board.',
     hue: GameThemes.ember.arrowLine,
-    play: (film) => _arrows(film, 600, theme: 'ember'),
+    play: (film) => _arrows(
+      film,
+      600,
+      theme: 'ember',
+      wrong: const ['Wrong.\n2 hearts left.', 'Wrong again.'],
+      then: 'The last board.\n1 heart left.',
+    ),
+    sound: 'arcade',
   ),
 };
 
-/// Plays a 3D level. [hold] is how long to leave it alone first, for a clip
-/// that asks which one goes first.
+/// How long a wrong tap has before the next thing happens.
+const _oops = 17;
+
+/// Plays a 3D level. First come the [wrong] taps, one for each of these
+/// captions, and then the caption is [then]. With a [rush] instead, the first
+/// blocks go twice as fast and the clip opens with one in the air.
 Future<void> _blocks(
   Film film,
   int level, {
-  int hold = 0,
+  List<String> wrong = const [],
+  String? then,
+  int rush = 0,
   int move = 9,
   int turnAfter = 14,
 }) async {
   await film.tester.runAsync(() => BlockCatalog.prepare(level));
-  await film.open(BlockGameScreen(levelId: level), skip: 6);
-  await film.roll(40 + hold);
-  await film.solveBlocks(move: move, turnAfter: turnAfter);
+  // The shape has come together before the clip begins.
+  await film.open(BlockGameScreen(levelId: level), skip: 60);
+  await film.closeUp(find.byType(BlockBoard));
+  if (wrong.isNotEmpty) await film.roll(6);
+  for (final words in wrong) {
+    film.cut(words);
+    await film.tapWrongBlock(_oops);
+  }
+  if (then != null) film.cut(then);
+  await film.solveBlocks(
+    move: move,
+    turnAfter: turnAfter,
+    rush: rush,
+    close: rush > 0 ? rush - 3 : 4,
+  );
 }
 
-/// Plays a flat board. The game takes no tap while an arrow is flying, so
-/// every move gets the same time in the game whatever the pace; on a big board
-/// fewer frames are filmed across it, which keeps the playing to about 26
-/// seconds however many arrows there are.
+/// Plays a flat board, with the same [wrong] taps first. The game takes no tap
+/// while an arrow is flying, so every move gets the same time in the game
+/// whatever the pace; on a big board fewer frames are filmed across it, which
+/// keeps the playing to about 22 seconds however many arrows there are.
 Future<void> _arrows(
   Film film,
   int level, {
   required String theme,
-  int hold = 0,
+  List<String> wrong = const [],
+  String? then,
 }) async {
   await AppStore.instance.buyTheme(theme, 0);
   await ThemeController.instance.setTheme(theme);
   final board = LevelCatalog.byId(level);
-  await film.open(GameScreen(customLevel: board));
-  await film.roll(20 + hold);
+  await film.open(GameScreen(customLevel: board), skip: 20);
+  await film.closeUp(find.byType(GameBoard));
+  if (wrong.isNotEmpty) await film.roll(6);
+  for (final words in wrong) {
+    film.cut(words);
+    await film.tapWrongArrow(_oops);
+  }
+  if (then != null) film.cut(then);
   await film.tapArrows(
     null,
-    frames: (780 ~/ board.arrows.length).clamp(6, filmMove),
+    frames: (660 ~/ board.arrows.length).clamp(6, filmMove),
+    close: wrong.isEmpty ? 8 : 5,
   );
 }
 
@@ -141,6 +209,10 @@ void main() {
         ))
         .load();
     await loadStoreProgress();
+    final store = AppStore.instance;
+    await store.buySound(clip.sound, 0);
+    await store.setSoundStyleId(clip.sound);
+    await store.setSoundEnabled(true);
     final icon = (await tester.runAsync(() async {
       final bytes = File('assets/icon/app_icon.png').readAsBytesSync();
       final codec = await ui.instantiateImageCodec(bytes, targetWidth: 256);
@@ -163,7 +235,8 @@ void main() {
         child: app,
       ),
     );
-    film.say(clip.caption);
+    overhearSounds(film.hear);
+    film.cut(clip.caption);
     await clip.play(film);
     // The win, and a moment to read where to get it.
     await film.roll(12);
@@ -241,6 +314,33 @@ class _Frame extends StatelessWidget {
   static const _phoneWidth = 362.0;
   static const _bezel = 6.0;
 
+  /// The strip for the caption.
+  static const _header = 150.0;
+
+  /// How large the phone is up close: wider than the picture.
+  static const _close = 1.5;
+
+  /// Where what the camera is close to stands, below the caption.
+  static const _middle = 340.0;
+
+  /// The view of the phone: up close, all of it, or on the way back.
+  Widget _camera(Widget device) => ValueListenableBuilder<FilmOverlay>(
+    valueListenable: overlay,
+    child: Align(alignment: Alignment.topCenter, child: device),
+    builder: (context, now, child) {
+      final near = Curves.easeInOut.transform(now.near);
+      final from = (now.focus ?? Offset.zero) - const Offset(0, _header);
+      final to = Offset.lerp(from, Offset(_size.width / 2, _middle), near)!;
+      final scale = 1 + (_close - 1) * near;
+      return Transform(
+        transform: Matrix4.translationValues(to.dx, to.dy, 0)
+          ..scaleByDouble(scale, scale, 1, 1)
+          ..translateByDouble(-from.dx, -from.dy, 0, 1),
+        child: child,
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -249,17 +349,19 @@ class _Frame extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           RawImage(image: backdrop),
-          Column(
-            children: [
-              SizedBox(
-                height: 150,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 44, 24, 12),
-                  child: _words(),
-                ),
+          Positioned.fill(
+            top: _header,
+            child: ClipRect(child: _camera(_device(media))),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: _header,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 40, 24, 12),
+                child: _words(),
               ),
-              _device(media),
-            ],
+            ),
           ),
           IgnorePointer(
             child: ValueListenableBuilder<FilmOverlay>(
@@ -313,7 +415,11 @@ class _Frame extends StatelessWidget {
           fontFamilyFallback: const ['Devanagari'],
           fontVariations: const [FontVariation('wght', 800)],
           fontWeight: FontWeight.w800,
-          fontSize: last ? 27 : 34,
+          fontSize: last
+              ? 27
+              : text.contains('\n')
+              ? 40
+              : 56,
           height: 1.16,
           letterSpacing: -0.6,
           color: Colors.white,

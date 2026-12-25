@@ -51,6 +51,9 @@ class Film {
   var _screens = 0;
   var _frames = 0;
 
+  /// What the game played and at which frame, a line each.
+  final _heard = StringBuffer();
+
   /// Shows [screen] and lets its first [skip] frames pass unfilmed.
   Future<void> open(Widget screen, {int skip = 0}) async {
     _screens++;
@@ -73,9 +76,71 @@ class Film {
     }
   }
 
+  /// The game plays the sound in [file] now.
+  void hear(String file) => _heard.writeln('$_frames $file');
+
   /// Fades the caption to [text], or away.
   void say(String? text) =>
       _overlay.value = _overlay.value.copy(text: text, clear: text == null);
+
+  /// Puts the caption [text] there from one frame to the next.
+  void cut(String text) =>
+      _overlay.value = _overlay.value.copy(text: text, shown: 1);
+
+  /// Lets [frames] frames go by without filming them.
+  Future<void> pass(int frames) async {
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(filmFrame);
+    }
+  }
+
+  /// Goes up close to [what], from the next frame on.
+  Future<void> closeUp(Finder what) async {
+    _overlay.value = _overlay.value.copy(focus: tester.getCenter(what));
+    await tester.pump();
+  }
+
+  /// Goes back, over the frames that follow, until all of it is in view.
+  void pullBack() => _overlay.value = _overlay.value.copy(backing: true);
+
+  /// The pieces that were tapped too early, on purpose.
+  final _early = <int>{};
+
+  /// Taps a block that cannot leave yet, which costs a heart.
+  Future<void> tapWrongBlock(int frames) async {
+    final session = tester.widget<BlockBoard>(find.byType(BlockBoard)).session;
+    final block = findBlock(tester, session, wrong: true, not: _early);
+    if (block == null) fail('No block to get wrong');
+    _early.add(block.id);
+    await tester.tapAt(block.at);
+    await _touch(block.at);
+    await roll(frames);
+    expect(session.mistakes, _early.length);
+  }
+
+  /// The same for a flat board: the longest arrow that is not free.
+  Future<void> tapWrongArrow(int frames) async {
+    final session = tester.widget<GameBoard>(find.byType(GameBoard)).session;
+    final c = session.controller;
+    final free = c.clearableArrowIds();
+    final id =
+        [
+          for (final id in c.arrows.keys)
+            if (!free.contains(id) && !_early.contains(id)) id,
+        ].reduce((a, b) {
+          final (longA, longB) = (
+            c.arrows[a]!.cells.length,
+            c.arrows[b]!.cells.length,
+          );
+          return longB > longA ? b : a;
+        });
+    _early.add(id);
+    final at = nextArrow(tester, session, id: id);
+    await tester.tapAt(at);
+    await _touch(at);
+    await roll(frames);
+    expect(session.mistakes, _early.length);
+  }
 
   /// Films [frames] frames. [each] runs before every one with how far along
   /// it is, and [speed] makes the time between them longer.
@@ -109,11 +174,18 @@ class Film {
     expect(session.mistakes, 0);
   }
 
-  /// Takes the whole shape apart, a block every [move] frames. Turns it after
-  /// every [turnAfter] of them, and whenever there is none in reach.
-  Future<void> solveBlocks({int move = 9, int turnAfter = 14}) async {
+  /// Takes the whole shape apart, a block every [move] frames and the first
+  /// [rush] twice as fast. Turns it after every [turnAfter] of them, and
+  /// whenever there is none in reach. Goes back from a close-up after [close].
+  Future<void> solveBlocks({
+    int move = 9,
+    int turnAfter = 14,
+    int rush = 0,
+    int close = 0,
+  }) async {
     final session = tester.widget<BlockBoard>(find.byType(BlockBoard)).session;
     var sinceTurn = 0;
+    var sent = 0;
     while (!session.isWon) {
       final at = sinceTurn < turnAfter ? nextBlock(tester, session) : null;
       if (at == null) {
@@ -124,8 +196,11 @@ class Film {
       }
       await tester.tapAt(at);
       await _touch(at);
-      await roll(move);
+      // With a rush the clip opens on a block that is already on its way.
+      if (sent == 0 && rush > 0) await pass(5);
+      await roll(sent < rush ? (move / 2).ceil() : move);
       sinceTurn++;
+      if (++sent == close) pullBack();
     }
     _expectOneRun(session.total, session.mistakes);
   }
@@ -151,15 +226,17 @@ class Film {
   /// which filming can fall behind. A clip where the count starts over in the
   /// middle shows something no player would see at that speed.
   void _expectOneRun(int pieces, int mistakes) {
-    expect(mistakes, 0);
+    expect(mistakes, _early.length);
     final run = tester.widget<ComboBadge>(find.byType(ComboBadge)).count;
     expect(run, pieces, reason: 'filming was too slow, film fewer at once');
   }
 
   /// Sends [count] arrows off, or all but [leave], in [frames] frames each.
+  /// Goes back from a close-up after [close] of them.
   Future<void> tapArrows(
     int? count, {
     int leave = 0,
+    int close = 0,
     int frames = filmMove,
   }) async {
     final session = tester.widget<GameBoard>(find.byType(GameBoard)).session;
@@ -177,6 +254,7 @@ class Film {
       if (session.controller.arrows.length != before - 1) {
         fail('The tap at $at did nothing, $before arrows left');
       }
+      if (session.cleared == close) pullBack();
     }
     _expectOneRun(session.cleared, session.mistakes);
   }
@@ -231,6 +309,9 @@ class Film {
       await _encoder!.stdin.close();
       final code = await _encoder!.exitCode;
       if (code != 0) fail('ffmpeg: ${await _complaints}');
+      if (_heard.isNotEmpty) {
+        await File('$out.sounds').writeAsString('$_heard');
+      }
     });
     // ignore: avoid_print
     print('$out: $_frames frames');
@@ -250,6 +331,9 @@ class FilmOverlay {
     this.touch,
     this.touchAge = 0,
     this.held = false,
+    this.focus,
+    this.near = 0,
+    this.backing = false,
   });
 
   final String? text;
@@ -263,18 +347,29 @@ class FilmOverlay {
   final double touchAge;
   final bool held;
 
+  /// What the camera went up close to, and how close it still is, 1 to 0.
+  final Offset? focus;
+  final double near;
+  final bool backing;
+
   FilmOverlay copy({
     String? text,
+    double? shown,
     bool clear = false,
     Offset? touch,
     bool? held,
+    Offset? focus,
+    bool? backing,
   }) => FilmOverlay(
     text: text ?? this.text,
-    shown: shown,
+    shown: shown ?? this.shown,
     leaving: clear || (leaving && text == null),
     touch: touch ?? this.touch,
     touchAge: touch == null ? touchAge : 0,
     held: held ?? this.held,
+    focus: focus ?? this.focus,
+    near: focus == null ? near : 1,
+    backing: backing ?? (focus == null && this.backing),
   );
 
   FilmOverlay older(Duration by) {
@@ -286,6 +381,9 @@ class FilmOverlay {
       touch: touch,
       touchAge: held ? 0 : touchAge + s,
       held: held,
+      focus: focus,
+      near: backing ? (near - s / 0.55).clamp(0.0, 1.0) : near,
+      backing: backing,
     );
   }
 }
